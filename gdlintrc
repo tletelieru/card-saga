@@ -1,0 +1,26 @@
+class-definitions-order:
+- tools
+- classnames
+- extends
+- docstrings
+- signals
+- enums
+- consts
+- staticvars
+- exports
+- pubvars
+- prvvars
+- onreadypubvars
+- onreadyprvvars
+- others
+disable:
+- no-elif-return
+- max-public-methods
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  addons: null
+max-line-length: 100
+max-returns: 8
+function-arguments-number: 7
+tab-characters: 1

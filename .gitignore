@@ -1,0 +1,14 @@
+.godot/
+*.translation
+export_credentials.cfg
+build/
+/android/
+reports/
+logs/
+*.log
+node_modules/
+*.keystore
+*.jks
+.DS_Store
+.idea
+.vscode/
