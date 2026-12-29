@@ -1,0 +1,274 @@
+keys,es,en
+APP_NAME,Card Saga,Card Saga
+BACK,Volver,Back
+WELCOME_TITLE,¿Cómo te llamas?,What's your name?
+WELCOME_HINT,Así te verán los demás en la mesa.,This is how others will see you at the table.
+NAME,Nombre,Name
+NAME_PLACEHOLDER,Tu nombre,Your name
+START,Empezar,Start
+LANGUAGE,Idioma,Language
+LANGUAGE_ES,Español,Español
+LANGUAGE_EN,English,English
+GAME_TREBOL,7 de Trébol,7 of Clubs
+GAME_TREBOL_SUMMARY,Bazas y dominó,Tricks and dominoes
+GAME_TREBOL_PLAYERS,3 o 4 jugadores,3 or 4 players
+GAME_BRISCA,Brisca,Brisca
+GAME_BRISCA_SUMMARY,Bazas con triunfo,Tricks with trumps
+GAME_BRISCA_PLAYERS,3 o 4 jugadores,3 or 4 players
+GAME_CARIOCA,Carioca,Carioca
+GAME_CARIOCA_SUMMARY,Diez contratos,Ten contracts
+GAME_CARIOCA_PLAYERS,2 a 5 jugadores,2 to 5 players
+GAME_ESCOBA,Escoba,Escoba
+GAME_ESCOBA_SUMMARY,Suma 15,Add up to 15
+GAME_ESCOBA_PLAYERS,2 a 4 jugadores,2 to 4 players
+GAME_TELE,Tele,Tele
+GAME_TELE_SUMMARY,Tríos y escalas,Sets and runs
+GAME_TELE_PLAYERS,2 a 6 jugadores,2 to 6 players
+GAME_ONE,ONE,ONE
+GAME_ONE_SUMMARY,Colores y números,Colors and numbers
+GAME_ONE_PLAYERS,2 a 6 jugadores,2 to 6 players
+GAMES_SOON,Los otros juegos llegan en las próximas versiones.,The other games arrive in the next versions.
+MODE_BOTS,Bots,Bots
+MODE_LOCAL,Local,Local
+MODE_ONLINE,Online,Online
+HISTORY,Historial,History
+RULES,Reglas,Rules
+CREDITS,Créditos,Credits
+SETTINGS,Ajustes,Settings
+THEME,Tema,Theme
+THEME_SYSTEM,Sistema,System
+THEME_LIGHT,Claro,Light
+THEME_DARK,Oscuro,Dark
+TEXT_SIZE,Texto,Text
+TEXT_NORMAL,Normal,Normal
+TEXT_LARGE,Grande,Large
+TEXT_HUGE,Muy grande,Very large
+SETTING_PIXEL_FONT,Letra pixel,Pixel font
+SETTING_PIXEL_FONT_HINT,Apágala para leer mejor,Turn it off to read better
+SETTING_MUSIC,Música,Music
+SETTING_EFFECTS,Efectos,Sound effects
+SETTING_VIBRATION,Vibración,Vibration
+SETTING_COLOR_SYMBOLS,Símbolos en colores,Symbols on colors
+SETTING_COLOR_SYMBOLS_HINT,Ayuda con daltonismo,Helps with color blindness
+SETTING_REDUCED_MOTION,Menos movimiento,Less motion
+RESUME,Seguir,Resume
+RESUME_TITLE,Seguir {game},Resume {game}
+RESUME_BRISCA,"Baza {trick}, contra {bots} bots","Trick {trick}, against {bots} bots"
+PLAY,Jugar,Play
+PLAYERS,Jugadores,Players
+BOTS,Bots,Bots
+LEVEL_EASY,Fácil,Easy
+LEVEL_MEDIUM,Medio,Medium
+LEVEL_HARD,Difícil,Hard
+HINTS,Ayudas,Hints
+HINTS_HINT,"Solo en fácil: marca qué cartas puedes jugar y cuál va ganando","Easy only: marks the cards you can play and the one that is winning"
+SETUP_BRISCA,Se reparte todo el mazo. La última carta fija el triunfo.,The whole deck is dealt. The last card sets the trump suit.
+DEAL,Repartir,Deal
+REPLACE_TITLE,Tienes una partida a medias,You have an unfinished match
+REPLACE_BODY,"Si empiezas otra, esa partida se pierde.","If you start another one, that match is lost."
+START_NEW,Empezar otra,Start another
+CANCEL,Cancelar,Cancel
+BOT_NAME,Bot {number},Bot {number}
+YOU,Tú,You
+EXIT,Salir,Exit
+SCORES,Puntos,Scores
+CLOSE,Cerrar,Close
+EXIT_TITLE,¿Salir de la partida?,Leave the match?
+EXIT_BODY,Queda guardada. Puedes seguirla desde el inicio.,It stays saved. You can resume it from the home screen.
+KEEP_PLAYING,Seguir jugando,Keep playing
+YOUR_TURN,Tu turno,Your turn
+TURN_OF,Juega {name},{name} is playing
+WAIT_TURN,Espera tu turno.,Wait for your turn.
+TAP_AGAIN,Tócala otra vez para jugarla.,Tap it again to play it.
+NOT_ALLOWED,Esa jugada no se puede.,That move is not allowed.
+DEALING,Reparte {name},{name} deals
+KNOCK,Golpe,Knock
+KNOCK_CHOOSE,Primero elige el rey o el caballo.,Choose the king or the knight first.
+KNOCK_NEEDS,Para cantar necesitas el rey y el caballo de la misma pinta.,To sing you need the king and the knight of the same suit.
+MY_TRICKS,Mis bazas,My tricks
+SORT,Ordenar,Sort
+NO_TRICKS,Todavía no ganas ninguna baza.,You have not won any tricks yet.
+CANTO_CALL,{name}: ¡{points}!,{name}: {points}!
+TRUMP,Triunfo: {suit},Trump: {suit}
+TRUMP_HELD,Lo tiene {name},{name} has it
+TRUMP_MINE,Lo tienes tú,You have it
+TRUMP_PLAYED,Ya se jugó,Already played
+POINTS,{points} pts,{points} pts
+POINTS_TITLE,Puntos,Points
+PLAYER,Jugador,Player
+TRICKS,Bazas,Tricks
+TRICKS_LEFT,Bazas por jugar: {number},Tricks left: {number}
+RECENT_PLAYS,Últimas jugadas,Latest plays
+PLAYED,{name} jugó {card},{name} played {card}
+YOU_PLAYED,Jugaste {card},You played {card}
+CARD_NAME,{rank} de {suit},{rank} of {suit}
+RANK_ACE,as,ace
+RANK_JACK,sota,jack
+RANK_KNIGHT,caballo,knight
+RANK_KING,rey,king
+SUIT_OROS,oros,oros
+SUIT_COPAS,copas,copas
+SUIT_ESPADAS,espadas,espadas
+SUIT_BASTOS,bastos,bastos
+MUST_FOLLOW,Tienes {lead}: debes jugar esa pinta.,You have {lead}: you must play that suit.
+MUST_BEAT,Debes jugar {lead} más altos que los de la mesa.,You must play higher {lead} than the ones on the table.
+MUST_TRUMP,No tienes {lead}: debes jugar triunfo ({trump}).,You have no {lead}: you must play a trump ({trump}).
+MUST_OVERTRUMP,Debes jugar un triunfo más alto ({trump}).,You must play a higher trump ({trump}).
+RESULT_WON,Ganaste,You won
+RESULT_LOST,Perdiste,You lost
+RESULT_TIED,Empate,Tie
+RESULT_POINTS,{points} puntos,{points} points
+TIEBREAK,Empate en puntos: deciden los monos.,Tied on points: the monos decide.
+PART_ACES,Ases,Aces
+PART_THREES,Treses,Threes
+PART_CANTOS,Cantos,Cantos
+PART_LAST,Última baza,Last trick
+PART_MONOS,Monos,Monos
+NO_POINTS,Sin puntos,No points
+REMATCH,Revancha,Rematch
+CHANGE_SETUP,Cambiar opciones,Change options
+HOME,Inicio,Home
+ALL,Todas,All
+AGAINST_BOTS,contra bots,against bots
+TODAY,Hoy,Today
+YESTERDAY,Ayer,Yesterday
+SUNDAY,Domingo,Sunday
+MONDAY,Lunes,Monday
+TUESDAY,Martes,Tuesday
+WEDNESDAY,Miércoles,Wednesday
+THURSDAY,Jueves,Thursday
+FRIDAY,Viernes,Friday
+SATURDAY,Sábado,Saturday
+PLACE_1,Ganaste,You won
+PLACE_2,Segundo lugar,Second
+PLACE_3,Tercer lugar,Third
+PLACE_4,Cuarto lugar,Fourth
+PLACE_5,Quinto lugar,Fifth
+PLACE_6,Sexto lugar,Sixth
+HISTORY_SUMMARY,"Jugadas: {played}, ganadas: {won}","Played: {played}, won: {won}"
+HISTORY_EMPTY,Todavía no hay partidas,No matches yet
+HISTORY_EMPTY_HINT,Aquí aparecen las partidas terminadas.,Finished matches appear here.
+RULES_BRISCA,Reglas de Brisca,Brisca rules
+RULES_BASE,Base,Basics
+RULES_TRICKS,Bazas,Tricks
+RULES_POINTS,Puntos,Points
+RULE_THEN,juegas,you play
+RULE_WINS,gana,wins
+TURN_TIME,Tiempo por turno,Time per turn
+TIME_30,30 s,30 s
+TIME_45,45 s,45 s
+TIME_90,90 s,90 s
+TIME_NONE,Libre,No limit
+CREATE_TABLE,Crear mesa,Create table
+TABLE_FAILED,No se pudo abrir la mesa en este equipo.,The table could not be opened on this device.
+LOCAL_TITLE,Juego local,Local play
+USE_CODE,Usar código,Use a code
+SCAN_QR,Escanear QR,Scan QR
+TABLES_FOUND,Mesas encontradas,Tables found
+SEARCHING,Buscando mesas…,Looking for tables…
+SEARCH_FAILED,Aquí no se pueden buscar mesas. Usa el código y la dirección.,Tables cannot be searched here. Use the code and the address.
+LOCAL_NOTE,"No necesita internet. Si no hay Wi-Fi, una persona activa su zona Wi-Fi y las demás se conectan a ella.","No internet needed. Without Wi-Fi, one person turns on their hotspot and the others connect to it."
+ENTER,Entrar,Join
+TABLE_OF,Mesa de {name},{name}'s table
+TABLE_DETAIL,"{game}, {taken} de {seats}","{game}, {taken} of {seats}"
+CODE_TITLE,Código de la mesa,Table code
+CODE_HINT,Son cuatro letras o números. Los ve quien creó la mesa.,Four letters or numbers. The table's creator can see them.
+ADDRESS_HINT,"Si la mesa no aparece en la lista, escribe también su dirección.","If the table is not on the list, write its address too."
+ADDRESS_EXAMPLE,192.168.43.1,192.168.43.1
+ADDRESS_WRONG,Esa dirección no es válida.,That address is not valid.
+NO_TABLES,No hay mesas en la lista. Escribe la dirección.,There are no tables on the list. Write the address.
+CONNECTING,Conectando…,Connecting…
+CONNECTING_BODY,Buscando la mesa con ese código.,Looking for the table with that code.
+FAILED_VERSION,Las versiones no son compatibles,The versions are not compatible
+FAILED_VERSION_BODY,Esta mesa usa otra versión del juego. Actualicen los dos para entrar.,This table uses another version of the game. Update both to join.
+FAILED_FULL,La mesa está llena,The table is full
+FAILED_FULL_BODY,Todos los puestos tienen una persona.,Every seat has a person.
+FAILED_NOT_FOUND,Ese código no es de esta mesa,That code is not for this table
+FAILED_NOT_FOUND_BODY,Revisa las cuatro letras o números y vuelve a intentar.,Check the four letters or numbers and try again.
+FAILED_STARTED,La partida ya empezó,The match already started
+FAILED_STARTED_BODY,Puedes entrar cuando termine.,You can join when it ends.
+FAILED_RATE_LIMITED,Demasiados intentos,Too many tries
+FAILED_RATE_LIMITED_BODY,Espera un minuto y vuelve a intentar.,Wait a minute and try again.
+FAILED_UNREACHABLE,No se pudo conectar,Could not connect
+FAILED_UNREACHABLE_BODY,Los dos equipos deben estar en la misma red. Algunas redes no dejan que se vean entre ellos: en ese caso sirve la zona Wi-Fi.,Both devices must be on the same network. Some networks keep devices apart: a hotspot works in that case.
+WAY_TITLE,¿Cómo se conectan?,How will you connect?
+WAY_WIFI,Mismo Wi-Fi,Same Wi-Fi
+WAY_WIFI_BODY,"Teléfonos y PC en la misma red, con o sin internet.","Phones and PCs on the same network, with or without internet."
+WAY_HOTSPOT,Zona Wi-Fi,Hotspot
+WAY_HOTSPOT_BODY,Tu teléfono crea la red y los demás se conectan. El juego no gasta datos móviles.,Your phone creates the network and the others connect. The game uses no mobile data.
+WAY_DIRECT,Directo,Direct
+WAY_DIRECT_BODY,"Bluetooth y Wi-Fi entre teléfonos Android, sin red. Llega en una próxima versión.","Bluetooth and Wi-Fi between Android phones, without a network. It arrives in a later version."
+NEXT,Seguir,Next
+TABLE_CODE,Código para entrar,Code to join
+NO_NETWORK,Sin red Wi-Fi,No Wi-Fi network
+HOTSPOT_STEPS,"Activa tu zona Wi-Fi y dile a los demás que se conecten a esa red. Después abren Juego local y ven tu mesa.","Turn on your hotspot and have the others connect to it. Then they open Local play and see your table."
+OPEN_HOTSPOT,Abrir zona Wi-Fi,Open hotspot settings
+SEAT_WAITING,Espera,Waiting
+SEAT_READY,Listo,Ready
+SEAT_CREATOR,Creó la mesa,Created the table
+SEAT_FREE,Puesto libre,Free seat
+NAME_YOU,{name} (tú),{name} (you)
+NO_SIGNAL,Sin señal,No signal
+TABLE_SUMMARY,"{players} jugadores, bots en {level}, turno: {time}","{players} players, bots on {level}, turn: {time}"
+WAITING_READY,Falta {number} por estar listo,{number} not ready yet
+CONTINUE_MATCH,Seguir la partida,Continue the match
+READY,Estoy listo,I'm ready
+NOT_READY,Ya no estoy listo,I'm not ready
+SAVE,Guardar,Save
+CLOSE_TABLE,Cerrar mesa,Close table
+CLOSE_TABLE_TITLE,¿Cerrar la mesa?,Close the table?
+CLOSE_TABLE_BODY,Los demás salen de la mesa.,The others leave the table.
+EXIT_BODY_CREATOR,La mesa se cierra para todos. La partida queda guardada en este equipo.,The table closes for everyone. The match stays saved on this device.
+EXIT_BODY_GUEST,Un bot sigue por ti. La partida continúa con los demás.,A bot takes over for you. The match goes on with the others.
+WITH_TIME,{text} ({seconds} s),{text} ({seconds} s)
+PERSON_LOST,{name} perdió la conexión,{name} lost the connection
+BOT_PLAYS_IN,Un bot juega por esa persona en {seconds} s,A bot plays for them in {seconds} s
+PUT_BOT,Poner bot,Use a bot
+RECONNECTING,Reconectando…,Reconnecting…
+RECONNECTING_BODY,Intento {number}. Tu puesto queda guardado 10 minutos.,Try {number}. Your seat is kept for 10 minutes.
+RETRY_NOW,Reintentar ahora,Try now
+LEAVE_TABLE,Salir de la mesa,Leave the table
+TABLE_CLOSED,La mesa se cerró,The table was closed
+TABLE_CLOSED_BODY,Quien la creó salió. La partida quedó guardada en su equipo y se puede retomar con la misma gente.,Its creator left. The match stays saved on their device and can be resumed with the same people.
+TABLE_LOST,Se perdió la mesa,The table was lost
+TABLE_LOST_BODY,No se pudo volver a conectar en 10 minutos.,It was not possible to reconnect in 10 minutes.
+TABLE_GONE_BODY,Esa mesa ya no existe.,That table no longer exists.
+BACK_HOME,Volver al inicio,Back to home
+RETURN,Volver,Return
+RETURN_HINT,Tu puesto sigue guardado,Your seat is still kept
+RESUME_LOCAL,"Mesa local, con la misma gente","Local table, with the same people"
+SCAN_HINT,Apunta al QR que muestra quien creó la mesa.,Point at the QR shown by the table's creator.
+CAMERA_NEEDED,Permite usar la cámara,Allow the camera
+CAMERA_NEEDED_BODY,Se usa solo para leer el QR de la mesa. También puedes escribir el código.,It is only used to read the table's QR. You can also type the code.
+ONLINE_TITLE,Jugar online,Play online
+ACCESS,Acceso,Access
+ACCESS_TITLE,Entrar al servidor,Enter the server
+ACCESS_HINT,Pídele estos datos a quien te invitó.,Ask the person who invited you for these details.
+ACCESS_ADDRESS,Dirección,Address
+ACCESS_USER,Usuario,User
+ACCESS_PASSWORD,Clave,Password
+ACCESS_KEEP,Recordar en este dispositivo,Remember on this device
+ACCESS_CHECKING,Revisando el usuario y la clave.,Checking the user and the password.
+CREATE_ROOM,Crear sala,Create room
+CREATING_ROOM,Creando la sala.,Creating the room.
+OR_CODE,O entra con un código,Or join with a code
+RECENT_ROOMS,Recientes,Recent
+ROOM_OF,Sala de {name},{name}'s room
+SERVER_CHECKING,Conectando con el servidor…,Connecting to the server…
+SERVER_OK,Servidor conectado,Server connected
+SHARE_LINK,Compartir enlace,Share link
+SHARE_HINT,Comparte el enlace o dicta el código.,Share the link or read out the code.
+LINK_COPIED,Enlace copiado,Link copied
+FAILED_BAD_LOGIN,Usuario o clave incorrectos,Wrong user or password
+FAILED_BAD_LOGIN_BODY,Revísalos en Acceso y vuelve a intentar.,Check them in Access and try again.
+FAILED_BUSY,El servidor está lleno,The server is full
+FAILED_BUSY_BODY,Hay demasiadas salas abiertas. Vuelve a intentar en un rato.,Too many rooms are open. Try again in a while.
+FAILED_TOO_MANY_ROOMS,Tienes demasiadas salas abiertas,You have too many open rooms
+FAILED_TOO_MANY_ROOMS_BODY,Sal de alguna o espera 10 minutos a que se cierre.,Leave one or wait 10 minutes until it closes.
+FAILED_ONLINE_NOT_FOUND,No hay una sala con ese código,There is no room with that code
+FAILED_ONLINE_NOT_FOUND_BODY,Revisa las cuatro letras o números. Una sala vacía se cierra a los 10 minutos.,Check the four letters or numbers. An empty room closes after 10 minutes.
+FAILED_ONLINE_UNREACHABLE,El servidor no responde,The server does not answer
+FAILED_ONLINE_UNREACHABLE_BODY,Revisa tu internet. Si funciona puede que el servidor esté apagado: bots y local siguen disponibles.,Check your internet. If it works the server may be off: bots and local are still available.
+FAILED_ONLINE_VERSION,Falta actualizar,An update is needed
+FAILED_ONLINE_VERSION_BODY,El juego y el servidor tienen versiones distintas.,The game and the server have different versions.
+TABLE_AWAY_BODY,Tu puesto sigue guardado. Vuelve a intentar desde el inicio.,Your seat is still kept. Try again from the home screen.
