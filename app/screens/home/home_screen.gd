@@ -23,7 +23,6 @@ func _build() -> void:
 		tile.pressed.connect(_on_game.bind(id))
 		_games.add_child(tile)
 	body.add_child(_games)
-	body.add_child(OxLabel.create("GAMES_SOON", &"OxMuted", true).centered())
 	var modes := _row()
 	for index in MODES.size():
 		var open := _on_mode.bind(index)

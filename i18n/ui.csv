@@ -27,7 +27,6 @@ GAME_TELE_PLAYERS,2 a 6 jugadores,2 to 6 players
 GAME_ONE,ONE,ONE
 GAME_ONE_SUMMARY,Colores y números,Colors and numbers
 GAME_ONE_PLAYERS,2 a 6 jugadores,2 to 6 players
-GAMES_SOON,Los otros juegos llegan en las próximas versiones.,The other games arrive in the next versions.
 MODE_BOTS,Bots,Bots
 MODE_LOCAL,Local,Local
 MODE_ONLINE,Online,Online
@@ -463,6 +462,8 @@ OPTION_ONE_STACKING_HINT,"Un +2 se responde con otro +2 o un +4, y el siguiente 
 OPTION_ONE_DRAW_TO_PLAY,Sacar hasta poder jugar,Draw until you can play
 OPTION_ONE_DRAW_TO_PLAY_HINT,"Cada vez que sacas, sigues hasta que te toca una carta que calza","Each time you draw, you keep going until a card fits"
 RESUME_ONE,"Ronda {round}, contra {bots} bots","Round {round}, against {bots} bots"
+RESUME_TELE,"Ronda {round}, contra {bots} bots","Round {round}, against {bots} bots"
+RESUME_CARIOCA,"Ronda {round}, contra {bots} bots","Round {round}, against {bots} bots"
 HUE_RED,rojo,red
 HUE_YELLOW,amarillo,yellow
 HUE_GREEN,verde,green

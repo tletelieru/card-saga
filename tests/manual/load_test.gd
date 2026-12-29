@@ -101,7 +101,7 @@ func _on_view(view: Dictionary, _seq: int, client: RoomClient) -> void:
 	var legal: Array = view["legal"]
 	if not legal.is_empty():
 		_sent[client] = Time.get_ticks_msec()
-		client.submit(legal[-1] as Dictionary)
+		client.submit(legal[0 if _game == "one" else -1] as Dictionary)
 
 
 func _step(milliseconds: int) -> void:

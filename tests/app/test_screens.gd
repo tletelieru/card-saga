@@ -88,6 +88,16 @@ func test_every_text_has_both_languages() -> void:
 		_check_texts("res://i18n/%s.csv" % source, keys)
 
 
+func test_every_game_has_its_texts() -> void:
+	for game in GameRegistry.ids():
+		for key: String in ["GAME", "RESUME", "SETUP", "HINTS", "RULES"]:
+			var full := "%s_%s" % [key, String(game).to_upper()]
+			assert_str(tr(full)).is_not_equal(full)
+		for option in GameRegistry.module(game).options():
+			var full := ("OPTION_%s_%s" % [game, option["id"]]).to_upper()
+			assert_str(tr(full)).is_not_equal(full)
+
+
 func _check_texts(path: String, keys: Array[String]) -> void:
 	var file := FileAccess.open(path, FileAccess.READ)
 	file.get_csv_line()
