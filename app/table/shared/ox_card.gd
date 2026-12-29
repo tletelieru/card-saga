@@ -37,6 +37,7 @@ var dimmed := false:
 		dimmed = value
 		queue_redraw()
 var dragging := false
+var draggable := true
 var _pressed_at := Vector2.INF
 
 
@@ -93,7 +94,7 @@ func _gui_input(event: InputEvent) -> void:
 				set_deferred(&"dragging", false)
 	elif event is InputEventMouseMotion and _pressed_at.is_finite():
 		var moved := (event as InputEventMouseMotion).position - _pressed_at
-		if not dragging and moved.length() > DRAG_FROM:
+		if draggable and not dragging and moved.length() > DRAG_FROM:
 			dragging = true
 			drag_started.emit()
 		if dragging:

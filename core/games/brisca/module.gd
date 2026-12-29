@@ -135,6 +135,12 @@ func score(state: GameState) -> Dictionary:
 	return BriscaScoring.tally(brisca.tricks, brisca.players, brisca.cantos, brisca.over)
 
 
+func progress(view: Dictionary) -> Dictionary:
+	var done := (view["tricks"] as Array).size()
+	var left := (view["hand"] as PackedInt32Array).size()
+	return {"trick": mini(done + 1, done + left)}
+
+
 func create_bot(level: StringName) -> Bot:
 	match level:
 		&"easy":

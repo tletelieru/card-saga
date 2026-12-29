@@ -9,7 +9,9 @@ func test_every_track_exists_and_lasts_what_its_notes_say() -> void:
 		var parts := id.split("/")
 		var text := FileAccess.get_file_as_string("%s%s.json" % [TRACKS_FOLDER, parts[0]])
 		var notes: Dictionary = (JSON.parse_string(text) as Dictionary)[parts[1]]
-		var steps := (notes["chords"] as Array).size() * 16
+		var steps := (
+			(notes["chords"] as Array).size() * (12 if notes.get("rhythm") == "swing" else 16)
+		)
 		var stream: AudioStream = load(TrackMap.path(id))
 		assert_float(stream.get_length()).is_equal_approx(steps * 30.0 / notes["bpm"], 0.05)
 

@@ -128,8 +128,10 @@ func _use(values: Dictionary) -> void:
 
 
 func _open(screen: StringName, area: Vector2) -> Control:
-	if screen in [&"brisca_table", &"result"] and not Session.is_active():
-		Session.start(&"brisca", 4, &"easy", false, 3)
+	var table := String(screen).ends_with("_table")
+	var game := StringName(String(screen).trim_suffix("_table")) if table else &"brisca"
+	if (table or screen == &"result") and (not Session.is_active() or Session.game() != game):
+		Session.start(game, 4, &"easy", false, 3)
 		Session.fresh = false
 	if screen == &"lobby" and not Lobby.is_active():
 		Lobby.create_table(&"brisca", 4, &"easy", 45)

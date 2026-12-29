@@ -37,11 +37,11 @@ func _example(text: String) -> HBoxContainer:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 6)
 	for part in text.split(" "):
-		if part in [">", "="]:
-			var key := "RULE_THEN" if part == ">" else "RULE_WINS"
-			var label := OxLabel.create(key, &"OxMuted").centered()
-			label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			row.add_child(label)
-		else:
+		if RuleBook.is_card(part):
 			row.add_child(OxCard.create(RuleBook.parse(part), OxCard.SMALL))
+			continue
+		var text_key: String = RuleBook.WORDS.get(part, part.replace("=", "= "))
+		var label := OxLabel.create(text_key, &"OxMuted").centered()
+		label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		row.add_child(label)
 	return row

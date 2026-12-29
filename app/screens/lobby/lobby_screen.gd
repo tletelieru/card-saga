@@ -103,10 +103,12 @@ func _fill() -> void:
 		child.queue_free()
 	var room := Lobby.client.room
 	var waiting := 0
-	for seat: Dictionary in room["seats"]:
+	var teams := GameRegistry.module(game).teams(room["players"] as int)
+	for index: int in room["players"]:
+		var seat: Dictionary = room["seats"][index]
 		if _seats.content.get_child_count() > 0:
 			_seats.content.add_child(HSeparator.new())
-		_seats.content.add_child(_row(seat))
+		_seats.content.add_child(_row(seat, _pair_name(teams, index)))
 		if not seat["ready"] and seat["online"]:
 			waiting += 1
 	_level = GameModule.LEVELS.find(StringName(room["level"] as String))
@@ -129,7 +131,13 @@ func _fill() -> void:
 	_go.text = "NOT_READY" if _my_ready() else "READY"
 
 
-func _row(seat: Dictionary) -> OxListRow:
+func _pair_name(teams: PackedInt32Array, seat: int) -> String:
+	if teams.count(teams[seat]) < 2:
+		return ""
+	return tr("PAIR").format({"number": teams[seat] + 1})
+
+
+func _row(seat: Dictionary, pair: String) -> OxListRow:
 	var state := "SEAT_WAITING"
 	var style := &"OxMuted"
 	if not seat["online"]:
@@ -145,6 +153,8 @@ func _row(seat: Dictionary) -> OxListRow:
 		detail = "SEAT_CREATOR"
 	elif seat["bot"]:
 		detail = "SEAT_FREE"
+	if not pair.is_empty():
+		detail = pair if detail.is_empty() else "%s, %s" % [pair, tr(detail).to_lower()]
 	var player_name: String = seat["name"]
 	if seat["player"] == Lobby.client.player_id:
 		player_name = tr("NAME_YOU").format({"name": player_name})

@@ -2,7 +2,7 @@ class_name TestCodec
 extends GdUnitTestSuite
 
 const HELLO: Dictionary = {
-	"protocol": 2,
+	"protocol": ProtocolVersion.CURRENT,
 	"app_version": "0.1",
 	"name": "Nico",
 	"room_code": "4K7P",
@@ -72,12 +72,18 @@ func test_unknown_or_wrong_fields_are_invalid() -> void:
 	assert_bool(Message.is_valid(&"hack", {})).is_false()
 
 
-func test_a_full_brisca_view_is_small() -> void:
+func test_every_full_view_is_small() -> void:
+	for game in GameRegistry.ids():
+		_check_view_size(GameRegistry.module(game))
+
+
+func _check_view_size(module: GameModule) -> void:
 	var biggest := 0
 	for seed_value in 5:
-		var module := BriscaModule.new()
-		var state := module.create_match(MatchConfig.create(&"brisca", 4), seed_value)
+		var state := module.create_match(MatchConfig.create(module.id(), 4), seed_value)
 		while not state.is_over():
+			if state.is_round_over():
+				state = module.next_round(state)
 			var seat := module.acting_seats(state)[0]
 			state = module.apply_action(state, module.legal_actions(state, seat)[-1])
 			for viewer in 4:
@@ -85,5 +91,5 @@ func test_a_full_brisca_view_is_small() -> void:
 					"seq": 1, "view": module.view_for(state, viewer), "left_ms": 1, "round": 1
 				}
 				biggest = maxi(biggest, Codec.encode(Message.VIEW, fields).size())
-	print("Biggest Brisca view: %d bytes" % biggest)
+	print("Biggest %s view: %d bytes" % [module.id(), biggest])
 	assert_int(biggest).is_less(2048)

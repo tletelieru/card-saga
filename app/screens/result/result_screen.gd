@@ -1,7 +1,5 @@
 extends OxScreen
 
-const PARTS: Array[String] = ["aces", "threes", "cantos", "last"]
-
 
 func _init() -> void:
 	super()
@@ -14,7 +12,7 @@ func _build() -> void:
 	var points: PackedInt32Array = score["points"]
 	var winners: PackedInt32Array = score["winners"]
 	var won := winners.has(Session.my_seat)
-	var tied := won and winners.size() > 1
+	var tied := won and Standing.is_tied(score)
 	var title := "RESULT_LOST"
 	var sound := &"lose"
 	if tied:
@@ -37,7 +35,12 @@ func _build() -> void:
 			return points[a] > points[b]
 	)
 	var box := OxPanel.create()
+	var teams := Standing.teams(score)
+	var shown := {}
 	for seat: int in order:
+		if shown.has(teams[seat]):
+			continue
+		shown[teams[seat]] = true
 		if box.content.get_child_count() > 0:
 			box.content.add_child(HSeparator.new())
 		box.content.add_child(_row(seat, score))
@@ -57,10 +60,10 @@ func _build() -> void:
 
 
 func _row(seat: int, score: Dictionary) -> OxListRow:
-	var player := Session.seat_name(seat)
+	var player := _names(seat, Standing.teams(score))
 	var parts: Array[String] = []
 	var breakdown: Dictionary = score["breakdown"][seat]
-	for part in PARTS:
+	for part: String in breakdown:
 		if breakdown[part] > 0:
 			parts.append("%s %d" % [tr("PART_%s" % part.to_upper()), breakdown[part]])
 	if score["tiebreak"]:
@@ -70,7 +73,19 @@ func _row(seat: int, score: Dictionary) -> OxListRow:
 	var winner: bool = (score["winners"] as PackedInt32Array).has(seat)
 	if winner:
 		total.theme_type_variation = &"OxGoldTitle"
-	return OxListRow.create(OxAvatar.create(player, Session.is_bot(seat)), player, detail, total)
+	return OxListRow.create(
+		OxAvatar.create(Session.seat_name(seat), Session.is_bot(seat)), player, detail, total
+	)
+
+
+func _names(seat: int, teams: PackedInt32Array) -> String:
+	var names: Array[String] = []
+	for other in teams.size():
+		if teams[other] == teams[seat]:
+			names.append(Session.seat_name(other))
+	if names.size() == 1:
+		return names[0]
+	return tr("PAIR_NAMES").format({"first": names[0], "second": names[1]})
 
 
 func _line(points: int) -> String:

@@ -45,7 +45,9 @@ func _build() -> void:
 	_time_picker = OxSegmented.create(TIME_KEYS, _time, _on_time_changed)
 	body.add_child(_time_picker)
 	var box := OxPanel.create()
-	_hints_toggle = OxToggle.create("HINTS", "HINTS_HINT", _hints, _on_hints_changed)
+	_hints_toggle = OxToggle.create(
+		"HINTS", "HINTS_%s" % String(Router.game).to_upper(), _hints, _on_hints_changed
+	)
 	box.content.add_child(_hints_toggle)
 	body.add_child(box)
 	var note := OxPanel.create()

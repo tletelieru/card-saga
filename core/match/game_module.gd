@@ -30,5 +30,21 @@ func next_round(state: GameState) -> GameState:
 	return state
 
 
+func teams(players: int) -> PackedInt32Array:
+	return PackedInt32Array(range(players))
+
+
+func progress(_view: Dictionary) -> Dictionary:
+	return {}
+
+
+func reaction_types() -> Array[StringName]:
+	return []
+
+
+func reactions(_state: GameState, _seat: int) -> Array[Dictionary]:
+	return []
+
+
 func reaction_window_ms(_state: GameState) -> int:
 	return 0

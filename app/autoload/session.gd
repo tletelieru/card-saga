@@ -177,11 +177,6 @@ func _record_once() -> void:
 func _record(result: Dictionary) -> void:
 	var points: PackedInt32Array = result["points"]
 	var winners: PackedInt32Array = result["winners"]
-	var place := 1
-	if not winners.has(my_seat):
-		for seat in points.size():
-			if seat != my_seat and (points[seat] > points[my_seat] or winners.has(seat)):
-				place += 1
 	var error := (
 		HistoryStore
 		. add(
@@ -189,8 +184,8 @@ func _record(result: Dictionary) -> void:
 				"at": int(Time.get_unix_time_from_system()),
 				"game": game(),
 				"mode": mode,
-				"place": place,
-				"tied": winners.has(my_seat) and winners.size() > 1,
+				"place": Standing.place(result, my_seat),
+				"tied": winners.has(my_seat) and Standing.is_tied(result),
 				"points": points[my_seat],
 			}
 		)

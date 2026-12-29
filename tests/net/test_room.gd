@@ -27,6 +27,56 @@ func test_people_enter_get_ready_and_finish_a_match() -> void:
 	assert_array(table.log).is_empty()
 
 
+func test_escoba_goes_through_its_rounds() -> void:
+	var table := RoomTable.create(4, "ABCD", &"escoba")
+	table.enter("Ana")
+	table.enter("Nico").set_ready(true)
+	table.run(200)
+	table.clients[0].start()
+	table.run(200)
+	table.play_out(9000)
+	assert_str(table.room.phase).is_equal("over")
+	assert_int(table.clients[1].view["round"] as int).is_greater(1)
+	for line in table.log:
+		assert_str(line).contains("rejected")
+	for client in table.clients:
+		assert_int(var_to_bytes(client.view).size()).is_less(16000)
+
+
+func test_two_people_blow_at_once_and_one_wins() -> void:
+	for seed_value in 60:
+		var table := RoomTable.create(3, "ABCD", &"escoba")
+		for person: String in ["Ana", "Nico", "Roc"]:
+			table.enter(person).set_ready(true)
+		table.run(200)
+		table.clients[0].start()
+		table.run(200)
+		var turn: int = table.clients[0].view["turn"]
+		for action: Dictionary in table.clients[turn].view["legal"]:
+			if action["type"] == &"play" and (action["capture"] as PackedInt32Array).is_empty():
+				table.clients[turn].submit(action)
+				break
+		table.run(200)
+		var rivals: Array[int] = [(turn + 1) % 3, (turn + 2) % 3]
+		var claims: Array[Dictionary] = []
+		for seat in rivals:
+			for action: Dictionary in table.clients[seat].view["legal"]:
+				if action["type"] == &"soplar":
+					claims.append(action)
+					break
+		if claims.size() < 2:
+			continue
+		var before := table.room.host.seq
+		for index in 2:
+			table.clients[rivals[index]].submit(claims[index])
+		table.run(200)
+		assert_int(table.room.host.seq).is_equal(before + 1)
+		assert_int(table.log.size()).is_equal(1)
+		assert_str(table.log[0]).contains("stale")
+		return
+	fail("Nothing could be blown")
+
+
 func test_each_person_only_gets_their_own_view() -> void:
 	var table := _playing(3, ["Ana", "Nico", "Roc"])
 	for index in 3:

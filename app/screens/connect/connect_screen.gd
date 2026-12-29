@@ -33,4 +33,4 @@ func _on_way_changed(index: int) -> void:
 
 func _on_next() -> void:
 	Router.mode = &"local"
-	Router.go_game(&"setup", GameRegistry.ids()[0])
+	OxGamePicker.open(self, func(id: StringName) -> void: Router.go_game(&"setup", id))

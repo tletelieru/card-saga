@@ -3,8 +3,9 @@
 Six card games in one app: 7 de Trébol, Brisca, Carioca, Escoba, Tele and ONE. Play against bots, with
 people nearby without internet, or online in private rooms.
 
-In development. The app opens with its home and settings; the games arrive one by one. Brisca's rules and
-bots are in, checked move by move against [the web version](https://github.com/tletelieru/brisca).
+In development. The app opens with its home and settings; the games arrive one by one. Brisca and
+Escoba are in, checked move by move against their web versions:
+[Brisca](https://github.com/tletelieru/brisca) and [Escoba](https://github.com/tletelieru/escoba).
 
 ## Run it
 
@@ -22,6 +23,7 @@ node tools/web.mjs            # http://localhost:5195/card-saga/
 | `gdlint app core net server tests` | Runs the linter |
 | `godot --headless --path . -s res://tests/manual/simulate.gd -- --game=brisca --matches=400` | Plays bots against each other |
 | `node tools/fixtures/brisca.mts ../brisca` | Rebuilds the reference matches from the web version |
+| `node tools/fixtures/escoba.mts ../escoba` | The same for Escoba |
 
 ## How it works
 

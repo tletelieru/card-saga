@@ -103,7 +103,7 @@ func seat(index: int) -> Dictionary:
 
 
 func is_clock_held() -> bool:
-	if view.is_empty() or not view.has("turn"):
+	if view.is_empty() or not view.has("turn") or view.get("round_over", false):
 		return false
 	var acting := seat(view["turn"] as int)
 	return not acting["online"] and not acting["bot"]

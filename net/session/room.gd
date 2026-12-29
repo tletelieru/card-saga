@@ -34,6 +34,7 @@ var _members: Dictionary[int, RoomMember] = {}
 var _creator := 0
 var _next_id := 1
 var _round := 0
+var _match_round := 1
 var _clock := TurnClock.new()
 var _now := 0
 var _grace := 0
@@ -283,6 +284,7 @@ func start(seed_value: int = -1) -> void:
 			seats.append(Seat.person(_members[seat].player_name))
 		else:
 			seats.append(Seat.bot(_bot_label(seat), level))
+	_match_round = 1
 	host = MatchHost.new()
 	host.seats = seats
 	_listen()
@@ -417,10 +419,11 @@ func _act(seat: int, fields: Dictionary) -> void:
 	if phase != PLAYING:
 		return
 	var action_id: int = fields["action_id"]
-	if fields["seq"] != host.seq:
+	var action: Dictionary = fields["action"]
+	if fields["seq"] != host.seq and action.get("type") != MatchHost.NEXT:
 		_on_rejected(seat, action_id, &"stale")
 		return
-	host.submit(seat, action_id, fields["action"] as Dictionary)
+	host.submit(seat, action_id, action)
 
 
 func _cover(seat: int) -> void:
@@ -461,6 +464,10 @@ func _on_view_ready(seat: int, _seq: int, view: Dictionary) -> void:
 	if seat == 0:
 		dirty = true
 		_acting = host.acting_seats()
+		var current: int = view.get("round", 1)
+		if current != _match_round:
+			_match_round = current
+			_grace = START_GRACE_MS
 		_clock.start()
 		_sync_clock()
 		match_changed.emit(host)

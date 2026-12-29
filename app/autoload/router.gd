@@ -14,6 +14,7 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"online": "res://app/screens/online/online_screen.tscn",
 	&"lobby": "res://app/screens/lobby/lobby_screen.tscn",
 	&"brisca_table": "res://app/table/games/brisca_table.tscn",
+	&"escoba_table": "res://app/table/games/escoba_table.tscn",
 	&"result": "res://app/screens/result/result_screen.tscn",
 }
 

@@ -1,4 +1,4 @@
 class_name ProtocolVersion
 extends RefCounted
 
-const CURRENT := 2
+const CURRENT := 3

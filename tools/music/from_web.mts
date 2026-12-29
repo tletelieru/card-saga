@@ -8,9 +8,9 @@ interface Track {
   chords: number[][]
 }
 
-const [game, source] = process.argv.slice(2)
+const [game, source, rhythm] = process.argv.slice(2)
 if (!game || !source) {
-  console.error('node tools/music/from_web.mts <game> <path to the web music.ts>')
+  console.error('node tools/music/from_web.mts <game> <path to the web music.ts> [march|calm|swing]')
   process.exit(1)
 }
 
@@ -19,7 +19,7 @@ const snake = (name: string) => name.replace(/[A-Z]/g, (letter) => `_${letter.to
 const folder = join(import.meta.dirname, 'tracks')
 const tracks = Object.entries(TRACKS).map(
   ([name, { bpm, melody, chords }]) =>
-    `  "${snake(name)}": {\n    "bpm": ${bpm},\n    "melody": ${JSON.stringify(melody)},\n    "chords": ${JSON.stringify(chords)}\n  }`,
+    `  "${snake(name)}": {\n${rhythm ? `    "rhythm": "${rhythm}",\n` : ''}    "bpm": ${bpm},\n    "melody": ${JSON.stringify(melody)},\n    "chords": ${JSON.stringify(chords)}\n  }`,
 )
 mkdirSync(folder, { recursive: true })
 writeFileSync(join(folder, `${game}.json`), `{\n${tracks.join(',\n')}\n}\n`)

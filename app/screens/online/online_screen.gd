@@ -75,7 +75,7 @@ func _on_checked(reason: StringName) -> void:
 
 func _on_create() -> void:
 	Router.mode = &"online"
-	Router.go_game(&"setup", GameRegistry.ids()[0])
+	OxGamePicker.open(self, func(id: StringName) -> void: Router.go_game(&"setup", id))
 
 
 func _join_typed() -> void:

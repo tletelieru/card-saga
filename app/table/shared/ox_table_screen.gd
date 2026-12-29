@@ -26,6 +26,8 @@ var _busy := false
 var _status_text := ""
 var _timed := false
 var _away: OxAwayBanner
+var _round_dialog: OxDialog
+var _sent := false
 
 
 func _build() -> void:
@@ -103,6 +105,37 @@ func _score_note() -> String:
 	return ""
 
 
+func _score_extra(_content: VBoxContainer) -> void:
+	pass
+
+
+func _highlighted_row(rows: Array[Array]) -> int:
+	for index in rows.size():
+		if rows[index][0] == tr("YOU"):
+			return index
+	return -1
+
+
+func _round_title() -> String:
+	return ""
+
+
+func _round_content() -> Control:
+	return Control.new()
+
+
+func _won_round() -> bool:
+	return false
+
+
+func _clear_area() -> void:
+	pass
+
+
+func _update_actions() -> void:
+	pass
+
+
 func _recent_plays() -> Array[String]:
 	return []
 
@@ -115,8 +148,10 @@ func _on_card_confirmed(_card: int) -> void:
 	pass
 
 
-func _on_refused(_reason: StringName) -> void:
-	set_status(tr("NOT_ALLOWED"), true)
+func _on_refused(reason: StringName) -> void:
+	_sent = false
+	_update_actions()
+	set_status(tr("TOO_LATE" if reason == &"stale" else "NOT_ALLOWED"), true)
 
 
 func handle_back() -> bool:
@@ -127,7 +162,16 @@ func handle_back() -> bool:
 
 
 func my_turn() -> bool:
-	return not _busy and not view["over"] and view["turn"] == Session.my_seat
+	return is_open() and view["turn"] == Session.my_seat
+
+
+func is_open() -> bool:
+	return not (_busy or _sent or view["over"] or view.get("round_over", false))
+
+
+func submit(action: Dictionary) -> void:
+	_sent = true
+	Session.submit(action)
 
 
 func seat_name(seat: int) -> String:
@@ -138,6 +182,10 @@ func anchor(seat: int) -> Vector2:
 	if seat == Session.my_seat:
 		return hand.get_global_rect().get_center()
 	return _badges[seat].anchor()
+
+
+func lose_card(seat: int) -> void:
+	_badges[seat].drop_card()
 
 
 func set_status(text: String, wrong: bool = false) -> void:
@@ -239,25 +287,27 @@ func _most_cards() -> int:
 func _open() -> void:
 	if Session.fresh:
 		Session.fresh = false
-		await _deal()
+		await _deal(view)
 		if not Session.is_active():
 			return
 	_refresh()
 	if not _queue.is_empty():
 		_drain()
+	elif view.get("round_over", false):
+		_show_round()
 
 
-func _deal() -> void:
+func _deal(dealt: Dictionary) -> void:
 	_set_busy(true)
-	set_status(tr("DEALING").format({"name": seat_name(view["dealer"] as int)}))
+	set_status(tr("DEALING").format({"name": seat_name(dealt["dealer"] as int)}))
 	for seat in _badges:
 		_badges[seat].set_count(0)
 	var dealing := OxDealAnimation.new()
 	add_child(dealing)
 	var anchors: Array[Vector2] = []
-	for seat in view["players"] as int:
+	for seat in dealt["players"] as int:
 		anchors.append(anchor(seat))
-	var mine: PackedInt32Array = view["hand"]
+	var mine: PackedInt32Array = dealt["hand"]
 	dealing.landed.connect(
 		func(seat: int, count: int) -> void:
 			if seat == Session.my_seat:
@@ -266,7 +316,7 @@ func _deal() -> void:
 				_badges[seat].set_count(count)
 	)
 	var origin := area.get_global_rect().get_center()
-	await dealing.run(view["leader"] as int, _deal_packets(), anchors, origin)
+	await dealing.run(dealt["leader"] as int, _deal_packets(), anchors, origin)
 	dealing.queue_free()
 	hand.sort(_sorter())
 	_set_busy(false)
@@ -297,7 +347,12 @@ func _drain() -> void:
 	while not _queue.is_empty():
 		var change: Dictionary = _queue.pop_front()
 		var next: Dictionary = change["view"]
-		if not change["jumped"]:
+		_sent = false
+		if change["jumped"]:
+			_close_round()
+		elif next.get("round", 1) != view.get("round", 1):
+			await _start_round(next)
+		else:
 			await _play_change(view, next)
 		if not Session.is_active():
 			return
@@ -310,19 +365,60 @@ func _drain() -> void:
 		if not Session.is_active():
 			return
 		Router.reset(&"result")
+	elif view.get("round_over", false):
+		_show_round()
 	elif my_turn():
 		OxSfx.buzz(OxSfx.TURN_MS)
 
 
+func _start_round(next: Dictionary) -> void:
+	_close_round()
+	_clear_area()
+	hand.set_cards(PackedInt32Array(), _sorter())
+	await _deal(next)
+
+
+func _close_round() -> void:
+	if is_instance_valid(_round_dialog):
+		_round_dialog.queue_free()
+	_round_dialog = null
+
+
+func _show_round() -> void:
+	if not (view["waiting"] as PackedInt32Array).has(Session.my_seat):
+		_close_round()
+		return
+	if is_instance_valid(_round_dialog):
+		return
+	OxSfx.play(&"win" if _won_round() else &"lose")
+	var next := OxButton.create("NEXT_ROUND", Callable(), OxButton.Kind.PRIMARY)
+	next.name = "next"
+	_round_dialog = OxDialog.with_content(_round_title(), _round_content(), [next])
+	_round_dialog.locked = true
+	_round_dialog.action.connect(
+		func(_id: StringName) -> void: Session.submit({"type": MatchHost.NEXT})
+	)
+	add_child(_round_dialog)
+
+
+func _waiting_text() -> String:
+	var names: Array[String] = []
+	for seat: int in view["waiting"]:
+		if seat != Session.my_seat:
+			names.append(seat_name(seat))
+	return "" if names.is_empty() else tr("WAITING_FOR").format({"names": ", ".join(names)})
+
+
 func _refresh() -> void:
 	var counts: PackedInt32Array = view["hand_counts"]
+	var playing: bool = not (view["over"] or view.get("round_over", false))
 	for seat in _badges:
-		_badges[seat].highlighted = not view["over"] and view["turn"] == seat
+		_badges[seat].highlighted = playing and view["turn"] == seat
 		_badges[seat].set_count(counts[seat])
 		_badges[seat].set_detail(_seat_detail(seat) if _is_near(seat) else tr("NO_SIGNAL"))
 	hand.set_cards(view["hand"] as PackedInt32Array, _sorter())
-	if view["over"]:
-		set_status("")
+	if not playing:
+		set_status("" if view["over"] else _waiting_text())
 	elif view["turn"] == Session.my_seat:
 		set_status(_turn_text())
 		_timed = true
@@ -365,16 +461,15 @@ func _fill_side() -> void:
 
 func _score_table() -> OxScoreTable:
 	var rows := _score_rows()
-	var mine := -1
-	for index in rows.size():
-		if rows[index][0] == tr("YOU"):
-			mine = index
-	return OxScoreTable.create(_score_head(), rows, mine)
+	return OxScoreTable.create(_score_head(), rows, _highlighted_row(rows))
 
 
 func _show_scores() -> void:
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override(&"separation", Tokens.GAP)
 	content.add_child(_score_table())
-	content.add_child(OxLabel.literal(_score_note(), &"OxMuted", true))
+	var note := _score_note()
+	if not note.is_empty():
+		content.add_child(OxLabel.literal(note, &"OxMuted", true))
+	_score_extra(content)
 	show_panel("SCORES", content)

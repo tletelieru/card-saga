@@ -10,9 +10,11 @@ var log: Array[String] = []
 var transports: Array[Transport] = []
 
 
-static func create(players: int = 3, code: String = "ABCD") -> RoomTable:
+static func create(
+	players: int = 3, code: String = "ABCD", game: StringName = &"brisca"
+) -> RoomTable:
 	var table := RoomTable.new()
-	table.room = Room.create(&"brisca", players, &"easy")
+	table.room = Room.create(game, players, &"easy")
 	table.room.code = code
 	table.gate = RoomGate.for_room(table.room)
 	table.host_transport = LoopbackTransport.create_host()
@@ -69,6 +71,9 @@ func play_out(limit: int = 4000) -> void:
 			run(100)
 			return
 		for client in clients:
+			if client.view.get("round_over", false):
+				client.submit({"type": MatchHost.NEXT})
+				continue
 			var legal: Array = client.view.get("legal", [])
 			if client.is_joined() and not legal.is_empty():
 				client.submit(legal[-1] as Dictionary)

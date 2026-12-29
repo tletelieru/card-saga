@@ -18,10 +18,7 @@ func _build() -> void:
 	_games.add_theme_constant_override(&"h_separation", 8)
 	_games.add_theme_constant_override(&"v_separation", 8)
 	for id in GameList.ICONS:
-		var key := String(id).to_upper()
-		var tile := OxGameTile.create(
-			id, "GAME_%s" % key, "GAME_%s_SUMMARY" % key, "GAME_%s_PLAYERS" % key, GameList.icon(id)
-		)
+		var tile := GameList.tile(id)
 		tile.disabled = not GameRegistry.has(id)
 		tile.pressed.connect(_on_game.bind(id))
 		_games.add_child(tile)
@@ -35,7 +32,8 @@ func _build() -> void:
 	var links := _row()
 	var kind := OxButton.Kind.GHOST
 	_add(links, OxButton.create("HISTORY", Router.go.bind(&"history"), kind), false)
-	var rules := Router.go_game.bind(&"rules", GameRegistry.ids()[0])
+	var read := func(id: StringName) -> void: Router.go_game(&"rules", id)
+	var rules := OxGamePicker.open.bind(self, read)
 	_add(links, OxButton.create("RULES", rules, kind), false)
 	_add(links, OxButton.create("CREDITS", Callable(), kind), true)
 	footer.add_child(links)
@@ -71,14 +69,11 @@ func _on_return(table: Dictionary) -> void:
 
 
 func _resume_panel(host: MatchHost, local: bool) -> OxPanel:
-	var view := host.view_of(0)
 	var id := host.config.game
 	var name_key := tr("GAME_%s" % String(id).to_upper())
-	var done: Array = view["tricks"]
-	var left: int = (view["hand"] as PackedInt32Array).size()
-	var detail := tr("RESUME_%s" % String(id).to_upper()).format(
-		{"trick": mini(done.size() + 1, done.size() + left), "bots": host.seats.size() - 1}
-	)
+	var facts := GameRegistry.module(id).progress(host.view_of(0))
+	facts["bots"] = host.seats.size() - 1
+	var detail := tr("RESUME_%s" % String(id).to_upper()).format(facts)
 	if local:
 		detail = tr("RESUME_LOCAL")
 	var button := OxButton.create("RESUME", _on_resume, OxButton.Kind.PRIMARY)
@@ -115,7 +110,7 @@ func _on_game(id: StringName) -> void:
 func _on_mode(index: int) -> void:
 	match index:
 		0:
-			_on_game(GameRegistry.ids()[0])
+			OxGamePicker.open(self, _on_game)
 		1:
 			Router.go(&"local")
 		2:

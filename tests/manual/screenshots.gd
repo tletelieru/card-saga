@@ -30,6 +30,17 @@ const SHOTS: Array[Array] = [
 	[&"online", PHONE, {}, 0],
 	[&"lobby", PHONE, {&"server": "https://juego.example.com"}, 0],
 	[&"access", SMALL, {&"text_size": 2, &"theme": 2}, 0],
+	[&"escoba_table", PHONE, {}, 3],
+	[&"escoba_table", PHONE, {&"theme": 2, &"players": 2}, 9],
+	[&"escoba_table", SMALL, {&"text_size": 2, &"players": 3}, 7],
+	[&"escoba_table", WIDE, {}, 8],
+	[&"escoba_table", PHONE, {&"round_over": true}, 999],
+	[&"escoba_table", PHONE, {&"open_scores": true}, 9],
+	[&"result", PHONE, {&"game": &"escoba"}, 9999],
+	[&"rules", PHONE, {&"game": &"escoba", &"tab": 1}, 0],
+	[&"setup", PHONE, {&"game": &"escoba"}, 0],
+	[&"home", PHONE, {&"pick": true}, 0],
+	[&"lobby", PHONE, {&"game": &"escoba"}, 0],
 ]
 
 var _action_id := 0
@@ -50,15 +61,22 @@ func _run() -> void:
 	(load("res://app/storage/history_store.gd") as GDScript).set(
 		&"path", "user://shot_history.json"
 	)
+	var only := PackedStringArray()
+	for argument in OS.get_cmdline_user_args():
+		only = argument.split(",")
 	for index in SHOTS.size():
+		if not only.is_empty() and not str(index) in only:
+			continue
 		var values: Dictionary = settings.get(&"_values")
 		values.assign(saved)
 		values.merge({&"theme": 1, &"language": "es", &"player_name": "Nico"}, true)
 		values.merge({&"reduced_motion": true, &"music": false, &"effects": false}, true)
 		values.merge(SHOTS[index][2] as Dictionary, true)
 		settings.call(&"_apply")
-		var players: int = SHOTS[index][2].get(&"players", 4)
-		_play(session, players, SHOTS[index][3] as int)
+		var extra: Dictionary = SHOTS[index][2]
+		var game: StringName = extra.get(&"game", _game_of(SHOTS[index][0] as StringName))
+		router.set(&"game", game)
+		_play(session, game, extra, SHOTS[index][3] as int)
 		var host := SubViewport.new()
 		host.size = SHOTS[index][1]
 		host.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -66,11 +84,19 @@ func _run() -> void:
 		var screens: Dictionary = router.get(&"SCREENS")
 		var path: String = screens[SHOTS[index][0]]
 		if SHOTS[index][0] == &"lobby":
-			await _open_table(root.get_node(^"Lobby"))
+			await _open_table(root.get_node(^"Lobby"), game)
 			root.get_node(^"Lobby").set(&"server", SHOTS[index][2].get(&"server", ""))
 		if SHOTS[index][2].has(&"away"):
 			await _lose_guest(root.get_node(^"Lobby"), session)
-		host.add_child((load(path) as PackedScene).instantiate())
+		var screen: Node = (load(path) as PackedScene).instantiate()
+		host.add_child(screen)
+		await process_frame
+		if extra.has(&"open_scores"):
+			screen.call(&"_show_scores")
+		if extra.has(&"tab"):
+			screen.call(&"_fill", extra[&"tab"])
+		if extra.has(&"pick"):
+			screen.call(&"_on_mode", 0)
 		for frame in 8:
 			await process_frame
 		host.get_texture().get_image().save_png("%s/%02d_%s.png" % [OUTPUT, index, SHOTS[index][0]])
@@ -81,9 +107,17 @@ func _run() -> void:
 	quit()
 
 
-func _open_table(lobby: Node) -> void:
+func _game_of(screen: StringName) -> StringName:
+	var name := String(screen)
+	return StringName(name.trim_suffix("_table")) if name.ends_with("_table") else &"brisca"
+
+
+func _open_table(lobby: Node, game: StringName = &"brisca") -> void:
+	if lobby.call(&"is_active") and lobby.get(&"client").room["game"] != String(game):
+		_guests.clear()
+		lobby.call(&"leave")
 	if not lobby.call(&"is_active"):
-		lobby.call(&"create_table", &"brisca", 4, &"medium", 45)
+		lobby.call(&"create_table", game, 4, &"medium", 45)
 		for frame in 20:
 			await process_frame
 		var room: Object = lobby.get(&"_room")
@@ -120,19 +154,23 @@ func _link_of(lobby: Node) -> Object:
 	return members[1].link
 
 
-func _play(session: Node, players: int, moves: int) -> void:
+func _play(session: Node, game: StringName, extra: Dictionary, moves: int) -> void:
 	if moves == 0:
 		return
-	session.call(&"start", &"brisca", players, &"easy", false, 5)
+	session.call(&"start", game, extra.get(&"players", 4), &"easy", false, 5)
 	session.set(&"fresh", false)
 	session.set(&"paused", true)
 	var host: Object = session.get(&"_host")
 	host.set(&"bot_delay_ms", 0)
+	host.set(&"reaction_scale", 0.0)
 	var done := 0
 	for step in 20000:
 		var view: Dictionary = session.call(&"view")
-		if view["over"]:
+		if view["over"] or (extra.has(&"round_over") and view["round_over"]):
 			return
+		if view.get("round_over", false) and not (view["waiting"] as PackedInt32Array).is_empty():
+			session.call(&"submit", {"type": &"next"})
+			continue
 		var legal: Array[Dictionary] = view["legal"]
 		if done >= moves and not legal.is_empty():
 			return
@@ -141,4 +179,4 @@ func _play(session: Node, players: int, moves: int) -> void:
 			OS.delay_usec(100)
 			continue
 		session.call(&"submit", legal[-1])
-		done = (view["tricks"] as Array).size() * players
+		done = host.get(&"seq")

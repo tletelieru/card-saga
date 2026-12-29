@@ -152,7 +152,7 @@ func _try_play(card: int, knock: bool) -> void:
 	if knock and not _can_knock(card):
 		set_status(tr("KNOCK_NEEDS"), true)
 		return
-	Session.submit({"type": &"play", "card": card, "golpe": knock})
+	submit({"type": &"play", "card": card, "golpe": knock})
 
 
 func _explain() -> String:

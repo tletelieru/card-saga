@@ -61,7 +61,7 @@ LEVEL_EASY,Fácil,Easy
 LEVEL_MEDIUM,Medio,Medium
 LEVEL_HARD,Difícil,Hard
 HINTS,Ayudas,Hints
-HINTS_HINT,"Solo en fácil: marca qué cartas puedes jugar y cuál va ganando","Easy only: marks the cards you can play and the one that is winning"
+HINTS_BRISCA,"Solo en fácil: marca qué cartas puedes jugar y cuál va ganando","Easy only: marks the cards you can play and the one that is winning"
 SETUP_BRISCA,Se reparte todo el mazo. La última carta fija el triunfo.,The whole deck is dealt. The last card sets the trump suit.
 DEAL,Repartir,Deal
 REPLACE_TITLE,Tienes una partida a medias,You have an unfinished match
@@ -272,3 +272,64 @@ FAILED_ONLINE_UNREACHABLE_BODY,Revisa tu internet. Si funciona puede que el serv
 FAILED_ONLINE_VERSION,Falta actualizar,An update is needed
 FAILED_ONLINE_VERSION_BODY,El juego y el servidor tienen versiones distintas.,The game and the server have different versions.
 TABLE_AWAY_BODY,Tu puesto sigue guardado. Vuelve a intentar desde el inicio.,Your seat is still kept. Try again from the home screen.
+HINTS_ESCOBA,Solo en fácil: avisa si botas una carta que podía sumar 15,Easy only: warns if you drop a card that could make 15
+CHOOSE_GAME,Elige un juego,Choose a game
+TOO_LATE,Alguien jugó antes.,Someone played first.
+NEXT_ROUND,Seguir,Continue
+WAITING_FOR,Falta {names},Waiting for {names}
+PAIR,Pareja {number},Pair {number}
+PAIR_NAMES,{first} y {second},{first} and {second}
+TOTAL,Total,Total
+RESUME_ESCOBA,"Mano {round}, contra {bots} bots","Hand {round}, against {bots} bots"
+SETUP_ESCOBA,"Suma 15 y llévate las cartas. Con 4 se juega en parejas, a 15 puntos.","Add up to 15 and take the cards. With 4 you play in pairs, to 15 points."
+TAKE,Tomar,Take
+DROP,Botar,Drop
+BLOW,Soplar,Blow
+REAL,Real,Real
+ESCOBA_HAND,"Mano {round}, mazo {deck}","Hand {round}, deck {deck}"
+HAND_TITLE,Mano,Hand
+HAND_LIVE,En juego,In play
+HAND_OVER,Fin de la mano {round},Hand {round} is over
+LIVE_NOTE,Lo que está en juego todavía no se suma.,What is in play is not added yet.
+US,Nosotros,Us
+THEM,Ellos,Them
+SIDE_POINTS,{name} {points},{name} {points}
+SUM,{sum} = {total},{sum} = {total}
+CHOOSE_CARD,Primero elige una carta de tu mano.,Choose a card from your hand first.
+CHOOSE_TABLE,Elige también cartas de la mesa.,Choose cards from the table too.
+NOT_FIFTEEN,No suman 15.,They do not add up to 15.
+COULD_FIFTEEN,Podías sumar 15. Tócala otra vez para botarla.,You could make 15. Tap it again to drop it.
+BLOW_LOST,No suman 15. Perdiste esta soplada.,They do not add up to 15. You lost this one.
+NOT_REAL,Tus cartas no suman 15.,Your cards do not add up to 15.
+TABLE_NOT_REAL,La mesa no suma 15.,The table does not add up to 15.
+CALL_ESCOBA,¡Escoba!,Escoba!
+CALL_REAL,¡Real!,Real!
+CALL_BLOW,¡Soplada!,Soplada!
+CALL_LAST_DEAL,¡Cartas!,Last cards!
+MY_PILE,Tu pozo en esta mano,Your pile this hand
+MY_PILE_PAIR,El pozo de la pareja en esta mano,The pair's pile this hand
+PILE_EMPTY,Todavía está vacío.,It is still empty.
+COUNT_CARDS,Cartas,Cards
+COUNT_OROS,Oros,Oros
+COUNT_SEVENS,Sietes,Sevens
+COUNT_ESCOBAS,Escobas,Escobas
+PART_ESCOBAS,Escobas,Escobas
+PART_REAL_HAND,Real en mano,Real in hand
+PART_REAL_TABLE,Real en mesa,Real on table
+PART_CARDS,Más cartas,Most cards
+PART_OROS,Más oros,Most oros
+PART_VELO,7 de velo,7 de velo
+PART_PRIMERA,Primera,Primera
+MOVE_TAKE,{name} se llevó {number} cartas,{name} took {number} cards
+MOVE_TAKE_YOU,Te llevaste {number} cartas,You took {number} cards
+MOVE_DROP,{name} botó {card},{name} dropped {card}
+MOVE_DROP_YOU,Botaste {card},You dropped {card}
+MOVE_REAL,{name} cantó real,{name} called real
+MOVE_REAL_YOU,Cantaste real,You called real
+MOVE_BLOW,{name} sopló {number} cartas,{name} blew {number} cards
+MOVE_BLOW_YOU,Soplaste {number} cartas,You blew {number} cards
+MOVE_LEFTOVER,{name} se llevó lo que quedaba,{name} took what was left
+MOVE_LEFTOVER_YOU,Te llevaste lo que quedaba,You took what was left
+RULES_ESCOBA,Reglas de Escoba,Escoba rules
+RULES_TAKE,Llevar,Taking
+RULE_OR,o,or

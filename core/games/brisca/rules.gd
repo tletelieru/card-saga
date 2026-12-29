@@ -21,19 +21,15 @@ static func packets(players: int) -> PackedInt32Array:
 
 
 static func to_index(card: int) -> int:
-	var rank := CardCode.rank(card)
-	return CardCode.suit(card) * PER_SUIT + (rank - 1 if rank < 8 else rank - 3)
+	return SpanishDeck.index_of(card)
 
 
 static func to_card(index: int) -> int:
-	return CardCode.make(index / PER_SUIT, SpanishDeck.RANKS[index % PER_SUIT])
+	return SpanishDeck.card_at(index)
 
 
 static func to_indexes(cards: PackedInt32Array) -> PackedInt32Array:
-	var indexes := PackedInt32Array()
-	for card in cards:
-		indexes.append(to_index(card))
-	return indexes
+	return SpanishDeck.indexes_of(cards)
 
 
 static func deck(players: int) -> PackedInt32Array:

@@ -44,16 +44,11 @@ func play(place: Place, card: int, from: Vector2) -> void:
 
 
 func collect(to: Vector2) -> void:
-	var leaving := _cards.values()
+	var leaving: Array[OxCard] = []
+	leaving.assign(_cards.values())
 	_cards.clear()
-	if leaving.is_empty():
-		return
-	for node: OxCard in leaving:
-		OxMotion.move(node, to - global_position - node.size / 2.0, OxMotion.NORMAL)
-		OxMotion.fade_out(node, OxMotion.NORMAL)
-	await OxMotion.pause(self, OxMotion.seconds(OxMotion.NORMAL))
-	for node: OxCard in leaving:
-		node.queue_free()
+	if not leaving.is_empty():
+		await OxCardFlight.gather(self, leaving, to)
 
 
 func mark_best(place: int) -> void:

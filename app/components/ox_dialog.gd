@@ -7,6 +7,7 @@ const MAX_WIDTH := 400.0
 
 const TITLE_AND_BUTTONS := 190.0
 
+var locked := false
 var _box := OxPanel.create()
 var _body: Control
 var _scroll := ScrollContainer.new()

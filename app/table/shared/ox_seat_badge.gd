@@ -28,5 +28,9 @@ func set_count(count: int) -> void:
 	_hand.count = count
 
 
+func drop_card() -> void:
+	_hand.count = maxi(_hand.count - 1, 0)
+
+
 func anchor() -> Vector2:
 	return _hand.get_global_rect().get_center()

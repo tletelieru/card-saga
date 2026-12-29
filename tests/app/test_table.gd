@@ -1,7 +1,7 @@
 class_name TestTable
 extends GdUnitTestSuite
 
-const TABLE := "res://app/table/games/brisca_table.tscn"
+const TABLE := "res://app/table/games/%s_table.tscn"
 const PHONE := Vector2i(390, 844)
 
 var _before: Dictionary
@@ -40,14 +40,15 @@ func after_test() -> void:
 
 
 func test_the_zones_do_not_move_between_turns() -> void:
-	for players: int in [3, 4]:
-		var table := await _open(players, false)
-		var start := _zones(table)
-		for turn in 6:
-			await _play_first_legal(table)
-			assert_array(_zones(table)).is_equal(start)
-		_host.queue_free()
-		await get_tree().process_frame
+	for game: StringName in GameRegistry.ids():
+		for players in GameRegistry.module(game).seat_options():
+			var table := await _open(players, false, game)
+			var start := _zones(table)
+			for turn in 6:
+				await _play_first_legal(table)
+				assert_array(_zones(table)).is_equal(start)
+			_host.queue_free()
+			await get_tree().process_frame
 
 
 func test_a_card_needs_two_taps() -> void:
@@ -159,15 +160,108 @@ func test_a_finished_match_goes_to_the_history_once() -> void:
 	assert_int(int(entry["place"])).is_between(1, 3)
 
 
-func _open(players: int, hints: bool) -> OxTableScreen:
-	Session.start(&"brisca", players, &"easy", hints, 5)
+func test_escoba_takes_drops_and_never_says_what_adds_up() -> void:
+	var table := await _open(2, false, &"escoba")
+	await _until_my_turn(table)
+	var hand: OxHand = table.get(&"hand")
+	var cards: OxTableCards = table.get(&"_cards")
+	var take: OxButton = table.get(&"_take")
+	var drop: OxButton = table.get(&"_drop")
+	assert_bool(take.disabled).is_true()
+	assert_bool(drop.disabled).is_true()
+	var card: int = (Session.view()["hand"] as PackedInt32Array)[0]
+	_card_node(hand, card).pressed.emit()
+	assert_bool(drop.disabled).is_false()
+	assert_bool(take.disabled).is_true()
+	var wrong := _wrong_choice(card)
+	cards.choose([wrong])
+	assert_bool(take.disabled).is_false()
+	take.pressed.emit()
+	assert_bool((Session.view()["hand"] as PackedInt32Array).has(card)).is_true()
+	assert_str((table.get(&"_status") as Label).text).is_equal(table.tr("NOT_FIFTEEN"))
+	cards.choose(PackedInt32Array())
+	drop.pressed.emit()
+	assert_bool((Session.view()["hand"] as PackedInt32Array).has(card)).is_false()
+
+
+func test_escoba_takes_the_chosen_cards() -> void:
+	var table := await _open(2, false, &"escoba")
+	for turn in 60:
+		await _until_my_turn(table)
+		for action: Dictionary in Session.view()["legal"]:
+			if action["type"] != &"play" or (action["capture"] as PackedInt32Array).is_empty():
+				continue
+			(table.get(&"hand") as OxHand).selected = action["card"]
+			(table.get(&"_cards") as OxTableCards).choose(action["capture"] as PackedInt32Array)
+			(table.get(&"_take") as OxButton).pressed.emit()
+			var pile: PackedInt32Array = Session.view()["piles"][0]["cards"]
+			assert_bool(pile.has(action["card"] as int)).is_true()
+			return
+		await _play_first_legal(table)
+	fail("Nothing could be taken")
+
+
+func test_a_new_hand_waits_for_the_person() -> void:
+	var table := await _open(2, false, &"escoba")
+	for step in 4000:
+		if Session.view()["round_over"]:
+			break
+		if table.my_turn():
+			Session.submit(Session.view()["legal"][0] as Dictionary)
+		await get_tree().process_frame
+	for frame in 400:
+		if _dialogs(table) == 1:
+			break
+		await get_tree().process_frame
+	assert_int(_dialogs(table)).is_equal(1)
+	table.handle_back()
+	assert_int(_dialogs(table)).is_equal(2)
+	table.handle_back()
+	assert_int(_dialogs(table)).is_equal(1)
+	assert_int(Session.view()["round"] as int).is_equal(1)
+	(table.get(&"_round_dialog") as OxDialog).action.emit(&"next")
+	await _until_my_turn(table)
+	assert_int(Session.view()["round"] as int).is_equal(2)
+	assert_int(_dialogs(table)).is_equal(0)
+	assert_int(_cards(table.get(&"hand") as OxHand).size()).is_equal(3)
+
+
+func test_many_table_cards_fit() -> void:
+	var cards := OxTableCards.new()
+	add_child(cards)
+	for space: Vector2 in [Vector2(332, 130), Vector2(362, 420)]:
+		cards.size = space
+		cards.set_cards(PackedInt32Array(range(14)))
+		await get_tree().process_frame
+		for node in cards.get_children():
+			var card := node as OxCard
+			(
+				assert_bool(Rect2(Vector2.ZERO, space).encloses(Rect2(card.position, card.size)))
+				. is_true()
+			)
+	cards.free()
+
+
+func _wrong_choice(card: int) -> int:
+	for other in Session.view()["table"] as PackedInt32Array:
+		if EscobaRules.value(other) + EscobaRules.value(card) != EscobaRules.TARGET:
+			return other
+	return -1
+
+
+func _open(players: int, hints: bool, game: StringName = &"brisca") -> OxTableScreen:
+	Session.start(game, players, &"easy", hints, 5)
 	Session.fresh = false
-	(Session.get(&"_host") as MatchHost).bot_delay_ms = 0
+	var host: MatchHost = Session.get(&"_host")
+	host.bot_delay_ms = 0
+	host.reaction_scale = 0.0
+	host.call(&"_open_window")
 	_host = SubViewport.new()
 	_host.size = PHONE
 	add_child(_host)
-	var table: OxTableScreen = (load(TABLE) as PackedScene).instantiate()
+	var table: OxTableScreen = (load(TABLE % game) as PackedScene).instantiate()
 	table.set(&"trick_hold", 0.0)
+	table.set(&"take_hold", 0.0)
 	_host.add_child(table)
 	for frame in 3:
 		await get_tree().process_frame
