@@ -201,6 +201,7 @@ func test_every_deal_leaves_the_deck_as_the_game_says() -> void:
 			assert_int(deck.count).is_equal(Session.view()["deck_count"] as int)
 		await get_tree().process_frame
 		assert_int(table.layer.get_child_count()).is_equal(0)
+		assert_float(table.area.modulate.a).is_equal(1.0)
 		_host.queue_free()
 		await get_tree().process_frame
 

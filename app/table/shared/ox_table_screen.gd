@@ -347,12 +347,14 @@ func _deal(dealt: Dictionary) -> void:
 	await _deal_table(on_table)
 	if fixed == null:
 		deck.queue_free()
+		area.modulate.a = 1.0
 	_set_busy(false)
 
 
 func _passing_deck() -> OxDeckPile:
 	var deck := OxDeckPile.new()
 	layer.add_child(deck)
+	area.modulate.a = 0.0
 	deck.fit(area.size.y)
 	deck.size = deck.custom_minimum_size
 	deck.global_position = (area.get_global_rect().get_center() - deck.size / 2.0).round()
