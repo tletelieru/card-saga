@@ -4,6 +4,8 @@ extends RefCounted
 const QUICK := 0.12
 const NORMAL := 0.22
 const SLOW := 0.4
+const TRAVEL := 0.48
+const SETTLE := 0.3
 const SHAKES := 6
 const SHAKE_SECONDS := 0.07
 
@@ -39,7 +41,7 @@ static func move(node: Control, target: Vector2, duration: float = NORMAL) -> vo
 	if reduced or duration <= 0.0:
 		node.position = target
 		return
-	var tween := _tween(node)
+	var tween := _tween(node).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(node, ^"position", target, duration)
 	await tween.finished
 

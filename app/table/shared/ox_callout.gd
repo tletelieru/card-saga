@@ -1,7 +1,7 @@
 class_name OxCallout
 extends PanelContainer
 
-const SECONDS := 1.1
+const SECONDS := 1.5
 
 
 static func announce(host: Control, text: String) -> void:

@@ -2,7 +2,7 @@ extends OxTableScreen
 
 const FINAL_FROM := EscobaRules.MATCH_POINTS - 3
 
-var take_hold := 0.9
+var take_hold := 1.2
 var _cards := OxTableCards.new()
 var _deck := OxDeckPile.new()
 var _taken := OxDeckPile.new()

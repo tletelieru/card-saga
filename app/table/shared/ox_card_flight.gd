@@ -3,7 +3,7 @@ extends RefCounted
 
 
 static func fly(
-	layer: Control, card: OxCard, from: Vector2, to: Vector2, duration: float = OxMotion.NORMAL
+	layer: Control, card: OxCard, from: Vector2, to: Vector2, duration: float = OxMotion.TRAVEL
 ) -> void:
 	layer.add_child(card)
 	card.position = _local(layer, card, from)
@@ -12,9 +12,9 @@ static func fly(
 
 static func gather(layer: Control, cards: Array[OxCard], to: Vector2) -> void:
 	for card in cards:
-		OxMotion.move(card, _local(layer, card, to), OxMotion.NORMAL)
-		OxMotion.fade_out(card, OxMotion.NORMAL)
-	await OxMotion.pause(layer, OxMotion.seconds(OxMotion.NORMAL))
+		OxMotion.move(card, _local(layer, card, to), OxMotion.TRAVEL)
+		OxMotion.fade_out(card, OxMotion.TRAVEL)
+	await OxMotion.pause(layer, OxMotion.seconds(OxMotion.TRAVEL))
 	for card: Variant in cards:
 		if is_instance_valid(card):
 			(card as OxCard).queue_free()

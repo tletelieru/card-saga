@@ -1,7 +1,6 @@
 class_name OxDeckPile
 extends OxPile
 
-const STEP := 3.0
 const MOST_SHOWN := 5
 const CARDS_PER_LAYER := 12
 
@@ -21,4 +20,5 @@ func _fill() -> void:
 
 
 func _offset(index: int) -> Vector2:
-	return Vector2(STEP, -STEP) * (index - (_shown.size() - 1) / 2.0)
+	var step := OxCard.pixel_of(_card_size) * 2.0
+	return Vector2(-step * (index - (_shown.size() - 1) / 2.0), 0.0)

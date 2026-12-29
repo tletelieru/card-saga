@@ -1,7 +1,7 @@
 class_name OxTrickTable
 extends OxTableScreen
 
-var trick_hold := 0.9
+var trick_hold := 1.2
 var _trick := OxTrickArea.new()
 
 

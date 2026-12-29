@@ -68,7 +68,7 @@ RULE_TELE_TRIOS,"Trío: 3 o más cartas del mismo número, de cualquier pinta.",
 RULE_TELE_RUNS,"Escala: 3 o más cartas seguidas de la misma pinta. El As va entre la K y el 2, así que la escala puede dar la vuelta.","Run: 3 or more cards in a row of the same suit. The Ace goes between the King and the 2, so a run can wrap around."
 RULE_TELE_FILL,Los comodines reemplazan cualquier carta. En este ejemplo el triunfo es el 3 de pica.,Wilds replace any card. In this example the trump is the 3 of spades.
 RULE_TELE_DRAW,En tu turno sacas la última carta botada o la de arriba del mazo. Después botas una.,"On your turn, take the last discard or the top of the deck. Then discard one."
-RULE_TELE_FIRST,"En el primer turno de la ronda, quien parte puede tomar el triunfo.","On the first turn of the round, the starting player may take the trump."
+RULE_TELE_FIRST,"En el primer turno de la ronda, quien parte puede tomar el triunfo. Mientras lo tenga en la mano, queda a la vista de todos.","On the first turn of the round, the starting player may take the trump. While it stays in their hand, everyone can see it."
 RULE_TELE_OUT,"Con 13 cartas, si 12 forman juegos, te bajas y tapas con la que sobra. Ahí termina la ronda.","With 13 cards, if 12 form sets, you go out and cover with the one left. That ends the round."
 RULE_TELE_LEAVE,Quien bota el espejo lo deja sobre el triunfo. Solo la persona siguiente puede tomarlo.,Whoever discards the mirror leaves it on the trump. Only the next player can take it.
 RULE_TELE_RESHUFFLE,"Si se acaba el mazo, se revuelven las botadas.","If the deck runs out, the discards are shuffled."

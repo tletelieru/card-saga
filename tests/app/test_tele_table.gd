@@ -59,3 +59,22 @@ func test_the_last_round_is_shown_before_the_result() -> void:
 		await get_tree().process_frame
 	assert_int(_dialogs(table)).is_equal(1)
 	assert_int((Session.view()["results"] as Array).size()).is_greater(1)
+
+
+func test_everyone_sees_who_holds_the_trump() -> void:
+	var table := await _open(4, false, &"tele")
+	await _until_my_turn(table)
+	var trump: int = table.view["trump"]
+	var badges: Dictionary = table.get(&"_badges")
+	var before := table.view
+	table.view = before.duplicate(true)
+	table.view["trump_on_table"] = false
+	table.view["taken"] = [
+		PackedInt32Array(), PackedInt32Array(), PackedInt32Array([trump]), PackedInt32Array()
+	]
+	table._render()
+	assert_int((badges[2] as OxSeatBadge).open_card()).is_equal(trump)
+	assert_int((badges[1] as OxSeatBadge).open_card()).is_equal(OxOpponentHand.NO_CARD)
+	table.leave_hand(2, trump)
+	assert_int((badges[2] as OxSeatBadge).open_card()).is_equal(OxOpponentHand.NO_CARD)
+	table.view = before

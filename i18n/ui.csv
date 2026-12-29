@@ -373,7 +373,6 @@ TAKEN,Pozo {number},Pile {number}
 DISCARDS,Botadas,Discards
 TRUMP_PILE,Triunfo,Trump
 MIRROR_PILE,Espejo,Mirror
-TRUMP_IS,Triunfo: {card},Trump: {card}
 WILD_RED,Comodín: {rank} rojo,Wild: red {rank}
 WILD_BLACK,Comodín: {rank} negro,Wild: black {rank}
 DRAW_FIRST,Saca del mazo o toma el triunfo.,Draw from the deck or take the trump.

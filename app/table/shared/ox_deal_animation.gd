@@ -3,8 +3,8 @@ extends Control
 
 signal landed(seat: int, count: int)
 
-const CARD_SECONDS := 0.16
-const STAGGER := 0.05
+const CARD_SECONDS := 0.26
+const STAGGER := 0.08
 
 var _skipped := false
 

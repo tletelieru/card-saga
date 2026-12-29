@@ -54,8 +54,8 @@ func add(card: int, from: Vector2) -> void:
 	_nodes[card] = node
 	add_child(node)
 	node.position = from - global_position - node.size / 2.0
-	_place(OxMotion.NORMAL)
-	await OxMotion.pause(self, OxMotion.seconds(OxMotion.NORMAL))
+	_place(OxMotion.TRAVEL)
+	await OxMotion.pause(self, OxMotion.seconds(OxMotion.TRAVEL))
 
 
 func mark(marked: PackedInt32Array) -> void:

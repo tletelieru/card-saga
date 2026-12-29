@@ -7,7 +7,7 @@ signal match_over(result: Dictionary)
 
 const VERSION := 1
 const BUDGETS_MS: Dictionary[StringName, int] = {&"easy": 20, &"medium": 100, &"hard": 600}
-const DEFAULT_BOT_DELAY_MS := 700
+const DEFAULT_BOT_DELAY_MS := 1000
 const NEXT := &"next"
 
 var bot_delay_ms := DEFAULT_BOT_DELAY_MS

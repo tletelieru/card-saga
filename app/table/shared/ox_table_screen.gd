@@ -393,6 +393,8 @@ func _drain() -> void:
 			await _start_round(next)
 		elif not view.get("round_over", false):
 			await _play_change(view, next)
+			if not OxMotion.reduced:
+				await OxMotion.pause(self, OxMotion.SETTLE)
 		if not Session.is_active():
 			return
 		view = next

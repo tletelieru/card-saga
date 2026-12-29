@@ -145,7 +145,7 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	var pixel := 2.0 if size.x <= SMALL.x else 3.0
+	var pixel := pixel_of(size)
 	var full := Rect2(Vector2.ZERO, size)
 	draw_stepped(self, full, pixel, 2, _edge_color())
 	var framed := selected or best
@@ -157,6 +157,10 @@ func _draw() -> void:
 		draw_stripes(self, full.grow(-pixel * 2.0), get_theme_color(&"accent", ThemeBuilder.TYPE))
 	if dimmed:
 		draw_stepped(self, inside, pixel, 1, Color(Tokens.CARD[&"edge"], DIMMED))
+
+
+static func pixel_of(card_size: Vector2) -> float:
+	return 2.0 if card_size.x <= SMALL.x else 3.0
 
 
 static func draw_stepped(
@@ -211,6 +215,10 @@ func _draw_joker(pixel: float) -> void:
 		OxIcon.draw_shape(
 			self, &"star", Rect2(part[0] as Vector2, Vector2.ONE * side), Tokens.JOKER
 		)
+
+
+static func draw_suit(canvas: CanvasItem, suit: int, area: Rect2) -> void:
+	OxIcon.draw_shape(canvas, shape_of(suit), area, color_of(suit))
 
 
 static func draw_slot(canvas: Control, area: Rect2) -> void:

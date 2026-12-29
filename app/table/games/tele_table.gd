@@ -44,7 +44,25 @@ func _pile_for(card: int) -> OxDiscardPile:
 
 func _start_round(next: Dictionary) -> void:
 	_trump = next["trump"]
+	_show_holder(next)
 	await super(next)
+
+
+func _render() -> void:
+	super()
+	_show_holder(view)
+
+
+func _show_holder(state: Dictionary) -> void:
+	for seat in _badges:
+		var holds := (state["taken"][seat] as PackedInt32Array).has(_trump)
+		_badges[seat].set_open_card(_trump if holds else NO_CARD)
+
+
+func leave_hand(seat: int, card: int) -> Vector2:
+	if seat != Session.my_seat and card == _trump:
+		_badges[seat].set_open_card(NO_CARD)
+	return super(seat, card)
 
 
 func _show_other_move(move: Dictionary, _after: Dictionary) -> void:
@@ -62,7 +80,9 @@ func _show_piles(state: Dictionary, with_discards: bool = true) -> void:
 	if state["mirror"] != TeleState.NOBODY:
 		under.append(state["mirror"] as int)
 	_trump_pile.cards = under
-	_trump_pile.set_label(tr("MIRROR_PILE" if under.size() > 1 else "TRUMP_PILE"))
+	_trump_pile.set_label(
+		tr("TRUMP_PILE" if state["mirror"] == TeleState.NOBODY else "MIRROR_PILE")
+	)
 	if with_discards and state["cover"] != TeleState.NOBODY:
 		discards.cards = discards.cards + PackedInt32Array([state["cover"]])
 
@@ -70,9 +90,9 @@ func _show_piles(state: Dictionary, with_discards: bool = true) -> void:
 func _set_header(state: Dictionary) -> void:
 	var trump: int = state["trump"]
 	var key := "WILD_RED" if FrenchDeck.is_red(trump) else "WILD_BLACK"
+	header.set_card(OxCard.create(trump, OxCard.SMALL))
 	header.set_texts(
-		tr("TRUMP_IS").format({"card": OxCard.describe(trump)}),
-		tr(key).format({"rank": OxCard.label_of(TeleRules.wild_rank(trump))})
+		tr("TRUMP_PILE"), tr(key).format({"rank": OxCard.label_of(TeleRules.wild_rank(trump))})
 	)
 
 
