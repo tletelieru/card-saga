@@ -4,6 +4,7 @@ extends Control
 const REASONS: Dictionary[StringName, Array] = {
 	&"creator_left": ["TABLE_CLOSED", "TABLE_CLOSED_BODY"],
 	&"lost": ["TABLE_LOST", "TABLE_LOST_BODY"],
+	&"unreachable": ["FAILED_UNREACHABLE", "TABLE_AWAY_BODY"],
 }
 const OTHER: Array[String] = ["TABLE_LOST", "TABLE_GONE_BODY"]
 
@@ -20,6 +21,7 @@ func _init() -> void:
 func _ready() -> void:
 	Lobby.status_changed.connect(_on_status_changed)
 	Lobby.ended.connect(_on_ended)
+	Lobby.failed.connect(_on_ended)
 	_on_status_changed()
 
 

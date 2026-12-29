@@ -10,6 +10,8 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"local": "res://app/screens/local/local_screen.tscn",
 	&"scan": "res://app/screens/scan/scan_screen.tscn",
 	&"connect": "res://app/screens/connect/connect_screen.tscn",
+	&"access": "res://app/screens/access/access_screen.tscn",
+	&"online": "res://app/screens/online/online_screen.tscn",
 	&"lobby": "res://app/screens/lobby/lobby_screen.tscn",
 	&"brisca_table": "res://app/table/games/brisca_table.tscn",
 	&"result": "res://app/screens/result/result_screen.tscn",
@@ -20,12 +22,15 @@ const BACK_REPEAT_MS := 250
 var game := &"brisca"
 var mode := &"bots"
 var _last_back := -BACK_REPEAT_MS
+var _changing := false
 var _stack: Array[StringName] = []
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_request_back()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		_check_link.call_deferred()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -34,7 +39,28 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func start() -> void:
-	reset(&"welcome" if Settings.text(&"player_name").is_empty() else &"home")
+	Lobby.scanned = IncomingLink.take()
+	if Settings.text(&"player_name").is_empty():
+		reset(&"welcome")
+	else:
+		enter()
+
+
+func enter() -> void:
+	if Lobby.scanned == null:
+		reset(&"home")
+	elif Lobby.scanned.is_online():
+		open_online()
+	else:
+		_stack.assign([&"home", &"local"])
+		_show()
+
+
+func open_online() -> void:
+	var link := Lobby.scanned
+	var known := link == null or link.server == ServerLogin.address
+	_stack.assign([&"home", &"online" if known and ServerLogin.is_ready() else &"access"])
+	_show()
 
 
 func current() -> StringName:
@@ -75,6 +101,16 @@ func back() -> void:
 		get_tree().quit()
 
 
+func _check_link() -> void:
+	if current() == &"" or current() == &"welcome":
+		return
+	var link := IncomingLink.take()
+	if link == null or Lobby.is_active() or Session.is_active():
+		return
+	Lobby.scanned = link
+	enter()
+
+
 func _request_back() -> void:
 	var now := Time.get_ticks_msec()
 	if now - _last_back < BACK_REPEAT_MS:
@@ -86,4 +122,11 @@ func _request_back() -> void:
 
 
 func _show() -> void:
-	get_tree().change_scene_to_file.call_deferred(SCREENS[current()])
+	if not _changing:
+		_changing = true
+		_change.call_deferred()
+
+
+func _change() -> void:
+	_changing = false
+	get_tree().change_scene_to_file(SCREENS[current()])

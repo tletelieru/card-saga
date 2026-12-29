@@ -46,3 +46,18 @@ gdlint app core net server tests
 ```
 
 `GODOT_BIN` indica el programa si no está en `%LOCALAPPDATA%\Programs\Godot`. Las capturas de las pantallas salen con `godot --path . -s res://tests/manual/screenshots.gd` y quedan en `build/screens`.
+
+## Servidor online
+
+```powershell
+Invoke-WithSecrets -Project dev -Keys CARD_SAGA_USER,CARD_SAGA_PASSWORD { node tools/server.mjs up }
+node tools/server.mjs health
+node tools/server.mjs logs
+node tools/server.mjs down
+```
+
+- Son dos contenedores: `game` (Godot sin pantalla) y `web` (Caddy, sirve la versión web, los enlaces `/j/CÓDIGO` y pasa `/ws` al juego). Quedan en `127.0.0.1:47790`; la dirección pública la da Tailscale.
+- El usuario y la clave están en Bitwarden, proyecto `ox-dev`. No van en archivos.
+- `online.txt` en la raíz lleva la dirección del servidor y se incluye al exportar. No se sube: el repo es público.
+- Al cambiar un mensaje, subir `ProtocolVersion.CURRENT`.
+- Prueba de carga: `godot --headless --path . -s res://tests/manual/load_test.gd -- 100 medium 60`, con las mismas variables.

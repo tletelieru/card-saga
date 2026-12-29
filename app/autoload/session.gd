@@ -54,7 +54,7 @@ func start(
 func follow(client: RoomClient) -> void:
 	leave()
 	_client = client
-	mode = &"local"
+	mode = &"online" if Lobby.is_online() else &"local"
 	my_seat = client.my_seat()
 	hints = false
 	fresh = client.seq == 1

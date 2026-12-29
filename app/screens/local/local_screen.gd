@@ -1,9 +1,6 @@
 extends OxScreen
 
 const ADDRESS_LENGTH := 15
-const REASONS: Array[StringName] = [
-	&"version", &"full", &"not_found", &"started", &"rate_limited", &"unreachable"
-]
 
 var _finder := LanDiscovery.new()
 var _tables := VBoxContainer.new()
@@ -11,7 +8,7 @@ var _searching := OxLabel.create("SEARCHING", &"OxMuted", true)
 var _code := ""
 var _address := ""
 var _queue: Array[Dictionary] = []
-var _busy: OxDialog
+var _flow := OxJoinFlow.new()
 
 
 func _build() -> void:
@@ -38,6 +35,8 @@ func _build() -> void:
 	_finder.changed.connect(_fill)
 	Lobby.failed.connect(_on_failed)
 	Lobby.room_changed.connect(_on_joined)
+	_flow.cancelled.connect(_cancel)
+	add_child(_flow)
 	if Lobby.scanned != null:
 		_follow(Lobby.scanned)
 		Lobby.scanned = null
@@ -53,8 +52,8 @@ func _process(_delta: float) -> void:
 
 
 func handle_back() -> bool:
-	if _busy != null:
-		_cancel()
+	if _flow.is_waiting():
+		_flow.abort()
 		return true
 	return super()
 
@@ -137,21 +136,13 @@ func _enter(table: Dictionary) -> void:
 	if _queue.is_empty():
 		OxToast.show_in(self, "NO_TABLES")
 		return
-	_wait_for_table()
+	_flow.wait("CONNECTING_BODY")
 	_try_next()
 
 
 func _follow(link: JoinLink) -> void:
-	_wait_for_table()
+	_flow.wait("CONNECTING_BODY")
 	Lobby.join(link.hosts, link.port, link.code)
-
-
-func _wait_for_table() -> void:
-	var cancel := OxButton.create("CANCEL")
-	cancel.name = "cancel"
-	_busy = OxDialog.create("CONNECTING", "CONNECTING_BODY", [cancel])
-	_busy.action.connect(func(_id: StringName) -> void: _cancel())
-	add_child(_busy)
 
 
 func _try_next() -> void:
@@ -162,27 +153,15 @@ func _try_next() -> void:
 func _cancel() -> void:
 	_queue.clear()
 	Lobby.leave()
-	_stop_waiting()
-
-
-func _stop_waiting() -> void:
-	if is_instance_valid(_busy):
-		_busy.queue_free()
-	_busy = null
 
 
 func _on_failed(reason: StringName) -> void:
 	if not _queue.is_empty():
 		_try_next()
 		return
-	_stop_waiting()
-	var known := reason if reason in REASONS else &"unreachable"
-	var close := OxButton.create("CLOSE")
-	close.name = "close"
-	var key := String(known).to_upper()
-	add_child(OxDialog.create("FAILED_%s" % key, "FAILED_%s_BODY" % key, [close]))
+	_flow.explain(reason)
 
 
 func _on_joined() -> void:
-	_stop_waiting()
+	_flow.stop()
 	Router.open_lobby()

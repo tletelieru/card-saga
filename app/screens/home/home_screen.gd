@@ -30,7 +30,7 @@ func _build() -> void:
 	var modes := _row()
 	for index in MODES.size():
 		var open := _on_mode.bind(index)
-		_add(modes, OxButton.create(MODES[index], open), index == 2 or _is_blocked(index))
+		_add(modes, OxButton.create(MODES[index], open), _is_blocked(index))
 	footer.add_child(modes)
 	var links := _row()
 	var kind := OxButton.Kind.GHOST
@@ -62,6 +62,10 @@ func _return_panel(table: Dictionary) -> OxPanel:
 
 func _on_return(table: Dictionary) -> void:
 	Router.game = StringName(table["game"] as String)
+	if not (table["server"] as String).is_empty():
+		if table["server"] != ServerLogin.address or not ServerLogin.is_ready():
+			Router.go(&"access")
+			return
 	Lobby.rejoin(table)
 	Router.go(&"lobby")
 
@@ -109,10 +113,13 @@ func _on_game(id: StringName) -> void:
 
 
 func _on_mode(index: int) -> void:
-	if index == 0:
-		_on_game(GameRegistry.ids()[0])
-	else:
-		Router.go(&"local")
+	match index:
+		0:
+			_on_game(GameRegistry.ids()[0])
+		1:
+			Router.go(&"local")
+		2:
+			Router.open_online()
 
 
 func _on_resume() -> void:

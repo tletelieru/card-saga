@@ -47,4 +47,4 @@ func _on_frame(image: Image) -> void:
 	_done = true
 	OxSfx.play(&"chime")
 	Lobby.scanned = link
-	Router.back()
+	Router.enter()

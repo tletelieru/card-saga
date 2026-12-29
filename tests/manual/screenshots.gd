@@ -26,6 +26,10 @@ const SHOTS: Array[Array] = [
 	[&"lobby", SMALL, {&"theme": 2, &"text_size": 2}, 0],
 	[&"brisca_table", PHONE, {&"away": true}, 0],
 	[&"result", SMALL, {&"text_size": 2, &"theme": 2}, 99],
+	[&"access", PHONE, {}, 0],
+	[&"online", PHONE, {}, 0],
+	[&"lobby", PHONE, {&"server": "https://juego.example.com"}, 0],
+	[&"access", SMALL, {&"text_size": 2, &"theme": 2}, 0],
 ]
 
 var _action_id := 0
@@ -63,6 +67,7 @@ func _run() -> void:
 		var path: String = screens[SHOTS[index][0]]
 		if SHOTS[index][0] == &"lobby":
 			await _open_table(root.get_node(^"Lobby"))
+			root.get_node(^"Lobby").set(&"server", SHOTS[index][2].get(&"server", ""))
 		if SHOTS[index][2].has(&"away"):
 			await _lose_guest(root.get_node(^"Lobby"), session)
 		host.add_child((load(path) as PackedScene).instantiate())
@@ -72,6 +77,7 @@ func _run() -> void:
 		host.queue_free()
 		await process_frame
 	session.call(&"leave")
+	root.get_node(^"Lobby").call(&"leave")
 	quit()
 
 

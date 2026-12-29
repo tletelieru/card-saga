@@ -240,3 +240,35 @@ RESUME_LOCAL,"Mesa local, con la misma gente","Local table, with the same people
 SCAN_HINT,Apunta al QR que muestra quien creó la mesa.,Point at the QR shown by the table's creator.
 CAMERA_NEEDED,Permite usar la cámara,Allow the camera
 CAMERA_NEEDED_BODY,Se usa solo para leer el QR de la mesa. También puedes escribir el código.,It is only used to read the table's QR. You can also type the code.
+ONLINE_TITLE,Jugar online,Play online
+ACCESS,Acceso,Access
+ACCESS_TITLE,Entrar al servidor,Enter the server
+ACCESS_HINT,Pídele estos datos a quien te invitó.,Ask the person who invited you for these details.
+ACCESS_ADDRESS,Dirección,Address
+ACCESS_USER,Usuario,User
+ACCESS_PASSWORD,Clave,Password
+ACCESS_KEEP,Recordar en este dispositivo,Remember on this device
+ACCESS_CHECKING,Revisando el usuario y la clave.,Checking the user and the password.
+CREATE_ROOM,Crear sala,Create room
+CREATING_ROOM,Creando la sala.,Creating the room.
+OR_CODE,O entra con un código,Or join with a code
+RECENT_ROOMS,Recientes,Recent
+ROOM_OF,Sala de {name},{name}'s room
+SERVER_CHECKING,Conectando con el servidor…,Connecting to the server…
+SERVER_OK,Servidor conectado,Server connected
+SHARE_LINK,Compartir enlace,Share link
+SHARE_HINT,Comparte el enlace o dicta el código.,Share the link or read out the code.
+LINK_COPIED,Enlace copiado,Link copied
+FAILED_BAD_LOGIN,Usuario o clave incorrectos,Wrong user or password
+FAILED_BAD_LOGIN_BODY,Revísalos en Acceso y vuelve a intentar.,Check them in Access and try again.
+FAILED_BUSY,El servidor está lleno,The server is full
+FAILED_BUSY_BODY,Hay demasiadas salas abiertas. Vuelve a intentar en un rato.,Too many rooms are open. Try again in a while.
+FAILED_TOO_MANY_ROOMS,Tienes demasiadas salas abiertas,You have too many open rooms
+FAILED_TOO_MANY_ROOMS_BODY,Sal de alguna o espera 10 minutos a que se cierre.,Leave one or wait 10 minutes until it closes.
+FAILED_ONLINE_NOT_FOUND,No hay una sala con ese código,There is no room with that code
+FAILED_ONLINE_NOT_FOUND_BODY,Revisa las cuatro letras o números. Una sala vacía se cierra a los 10 minutos.,Check the four letters or numbers. An empty room closes after 10 minutes.
+FAILED_ONLINE_UNREACHABLE,El servidor no responde,The server does not answer
+FAILED_ONLINE_UNREACHABLE_BODY,Revisa tu internet. Si funciona puede que el servidor esté apagado: bots y local siguen disponibles.,Check your internet. If it works the server may be off: bots and local are still available.
+FAILED_ONLINE_VERSION,Falta actualizar,An update is needed
+FAILED_ONLINE_VERSION_BODY,El juego y el servidor tienen versiones distintas.,The game and the server have different versions.
+TABLE_AWAY_BODY,Tu puesto sigue guardado. Vuelve a intentar desde el inicio.,Your seat is still kept. Try again from the home screen.

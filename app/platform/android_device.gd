@@ -39,3 +39,29 @@ static func open_hotspot_settings() -> void:
 
 static func _runtime() -> Object:
 	return Engine.get_singleton("AndroidRuntime")
+
+
+static func take_link() -> String:
+	if not is_here():
+		return ""
+	var activity: Object = _runtime().call("getActivity")
+	var intent: Object = activity.call("getIntent")
+	if intent == null:
+		return ""
+	var link: Variant = intent.call("getDataString")
+	if not link is String:
+		return ""
+	intent.call("setData", null)
+	return link
+
+
+static func share(text: String) -> bool:
+	if not is_here():
+		return false
+	var intents: Object = JavaClassWrapper.wrap("android.content.Intent")
+	var intent: Object = intents.call("Intent", "android.intent.action.SEND")
+	intent.call("setType", "text/plain")
+	intent.call("putExtra", "android.intent.extra.TEXT", text)
+	var chooser: Object = intents.call("createChooser", intent, "Card Saga")
+	(_runtime().call("getActivity") as Object).call("startActivity", chooser)
+	return JavaClassWrapper.get_exception() == null

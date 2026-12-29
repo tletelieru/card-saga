@@ -8,6 +8,9 @@ const HANDSHAKE_MS := 5000
 const LINGER_MS := 500
 
 var port := 0
+var behind_proxy := false
+var inbound := Codec.LIMIT * 2
+var outbound := Codec.LIMIT * 4
 var _server := TCPServer.new()
 var _sockets: Dictionary[int, WebSocketPeer] = {}
 var _pending: Dictionary[int, int] = {}
@@ -76,7 +79,9 @@ func _accept() -> void:
 		if _sockets.size() >= _limit:
 			stream.disconnect_from_host()
 			continue
-		var socket := new_socket()
+		var socket := WebSocketPeer.new()
+		socket.inbound_buffer_size = inbound
+		socket.outbound_buffer_size = outbound
 		if socket.accept_stream(stream) != OK:
 			continue
 		stream.set_no_delay(true)
@@ -96,6 +101,8 @@ func _poll_peer(peer: int) -> void:
 		return
 	if _pending.has(peer) and state == WebSocketPeer.STATE_OPEN:
 		_pending.erase(peer)
+		if behind_proxy:
+			_addresses[peer] = socket.get_requested_url().get_file().uri_decode()
 		peer_connected.emit(peer)
 	if _closing.has(peer) and Time.get_ticks_msec() >= _closing[peer]:
 		socket.close()

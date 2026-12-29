@@ -16,6 +16,8 @@ const PING := &"ping"
 const PONG := &"pong"
 const LEAVE := &"leave"
 const CLOSED := &"closed"
+const LOGIN := &"login"
+const GRANTED := &"granted"
 
 const TEXT_LIMIT := 64
 const FIELDS: Dictionary[StringName, Dictionary] = {
@@ -26,7 +28,18 @@ const FIELDS: Dictionary[StringName, Dictionary] = {
 		"name": TYPE_STRING,
 		"room_code": TYPE_STRING,
 		"resume_token": TYPE_STRING,
+		"user": TYPE_STRING,
+		"password": TYPE_STRING,
+		"create": TYPE_DICTIONARY,
 	},
+	LOGIN:
+	{
+		"protocol": TYPE_INT,
+		"app_version": TYPE_STRING,
+		"user": TYPE_STRING,
+		"password": TYPE_STRING,
+	},
+	GRANTED: {},
 	WELCOME: {"player_id": TYPE_INT, "resume_token": TYPE_STRING, "room": TYPE_DICTIONARY},
 	REFUSED: {"reason": TYPE_STRING},
 	ROOM: {"room": TYPE_DICTIONARY},
@@ -50,9 +63,18 @@ const FIELDS: Dictionary[StringName, Dictionary] = {
 }
 
 
+static func is_other_version(kind: StringName, fields: Dictionary) -> bool:
+	if not kind in [HELLO, LOGIN]:
+		return false
+	var version: Variant = fields.get("protocol")
+	return version is int and version != ProtocolVersion.CURRENT
+
+
 static func is_valid(kind: StringName, fields: Dictionary) -> bool:
 	if not FIELDS.has(kind):
 		return false
+	if is_other_version(kind, fields):
+		return true
 	var expected := FIELDS[kind]
 	if fields.size() != expected.size():
 		return false

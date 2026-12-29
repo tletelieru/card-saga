@@ -41,6 +41,8 @@ func _build() -> void:
 	texts.add_child(_address)
 	row.add_child(texts)
 	card.content.add_child(row)
+	if Lobby.is_online():
+		card.content.add_child(OxButton.create("SHARE_LINK", _on_share))
 	body.add_child(card)
 	body.add_child(_seats)
 	body.add_child(_summary)
@@ -83,7 +85,10 @@ func _show_link() -> void:
 		return
 	var link := Lobby.link()
 	_code.text = " ".join(link.code.split(""))
-	_address.text = tr("NO_NETWORK") if link.hosts.is_empty() else link.hosts[0]
+	if link.is_online():
+		_address.text = tr("SHARE_HINT")
+	else:
+		_address.text = tr("NO_NETWORK") if link.hosts.is_empty() else link.hosts[0]
 	_qr.text = str(link)
 
 
@@ -163,6 +168,16 @@ func _on_go() -> void:
 		Lobby.client.set_ready(not _my_ready())
 
 
+func _on_share() -> void:
+	if not Lobby.is_online():
+		return
+	var text := str(Lobby.link())
+	if AndroidDevice.share(text):
+		return
+	DisplayServer.clipboard_set(text)
+	OxToast.show_in(self, "LINK_COPIED")
+
+
 func _ask_options() -> void:
 	var counts: Array[String] = []
 	for count: int in _counts():
@@ -192,11 +207,7 @@ func _ask_options() -> void:
 
 
 func _ask_exit() -> void:
-	if (
-		Lobby.is_active()
-		and Lobby.client.is_creator()
-		and Lobby.client.room["seats"].any(_is_guest)
-	):
+	if Lobby.is_host() and Lobby.client.room["seats"].any(_is_guest):
 		var leave := OxButton.create("CLOSE_TABLE", Callable(), OxButton.Kind.DANGER)
 		leave.name = "leave"
 		var stay := OxButton.create("CANCEL")

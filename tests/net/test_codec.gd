@@ -2,7 +2,14 @@ class_name TestCodec
 extends GdUnitTestSuite
 
 const HELLO: Dictionary = {
-	"protocol": 1, "app_version": "0.1", "name": "Nico", "room_code": "4K7P", "resume_token": ""
+	"protocol": 2,
+	"app_version": "0.1",
+	"name": "Nico",
+	"room_code": "4K7P",
+	"resume_token": "",
+	"user": "",
+	"password": "",
+	"create": {}
 }
 
 

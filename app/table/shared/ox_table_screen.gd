@@ -173,7 +173,7 @@ func ask_exit() -> void:
 func _exit_text() -> String:
 	if not Session.is_remote():
 		return "EXIT_BODY"
-	return "EXIT_BODY_CREATOR" if Lobby.client.is_creator() else "EXIT_BODY_GUEST"
+	return "EXIT_BODY_CREATOR" if Lobby.is_host() else "EXIT_BODY_GUEST"
 
 
 func show_panel(title: String, content: Control) -> void:

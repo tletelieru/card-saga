@@ -5,6 +5,7 @@ var transport: Transport
 var peer: int
 var room: Room
 var silent_ms := 0
+var waiting_ms := 0
 var budget := 0.0
 
 

@@ -7,10 +7,12 @@ var _socket := WebSocketHost.new_socket()
 var _open := false
 var _done := false
 var _since := 0
+var _limit := CONNECT_MS
 
 
-static func open(url: String) -> WebSocketClient:
+static func open(url: String, limit_ms: int = CONNECT_MS) -> WebSocketClient:
 	var client := WebSocketClient.new()
+	client._limit = limit_ms
 	client._since = Time.get_ticks_msec()
 	client._done = client._socket.connect_to_url(url) != OK
 	return client
@@ -34,7 +36,7 @@ func poll() -> void:
 	_socket.poll()
 	var state := _socket.get_ready_state()
 	if state == WebSocketPeer.STATE_CONNECTING:
-		if Time.get_ticks_msec() - _since > CONNECT_MS:
+		if Time.get_ticks_msec() - _since > _limit:
 			_done = true
 			_socket.close()
 		return

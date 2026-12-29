@@ -36,4 +36,4 @@ func _on_start() -> void:
 	if _start.disabled:
 		return
 	Settings.update(&"player_name", _name_field.text)
-	Router.reset(&"home")
+	Router.enter()

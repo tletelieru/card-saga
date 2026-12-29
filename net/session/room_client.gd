@@ -27,6 +27,8 @@ var token := ""
 var player_name := ""
 var code := ""
 var app_version := ""
+var login: Dictionary = {}
+var create_request: Dictionary = {}
 var reconnect := Reconnect.new()
 var _openers: Array[Callable] = []
 var _next_opener := 0
@@ -189,6 +191,9 @@ func _on_connected(_peer: int) -> void:
 			"name": player_name,
 			"room_code": code,
 			"resume_token": token,
+			"user": login.get("user", ""),
+			"password": login.get("password", ""),
+			"create": create_request,
 		}
 	)
 
@@ -204,6 +209,8 @@ func _on_message(_peer: int, data: PackedByteArray) -> void:
 			player_id = fields["player_id"]
 			token = fields["resume_token"]
 			room = fields["room"]
+			code = room["code"]
+			create_request = {}
 			status = Status.JOINED
 			joined.emit()
 			status_changed.emit()

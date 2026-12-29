@@ -6,8 +6,11 @@ const SILENCE_MS := 10000
 const MESSAGES_PER_SECOND := 20.0
 const TRIES_PER_MINUTE := 10
 const MINUTE_MS := 60000
+const GREET_MS := 10000
+const COUNTED: Array[StringName] = [&"not_found", &"bad_login"]
 
 var find_room: Callable
+var check_login: Callable
 var _links: Dictionary[Transport, Dictionary] = {}
 var _tries: Dictionary[String, Array] = {}
 var _now := 0
@@ -16,7 +19,7 @@ var _last := -1
 
 static func for_room(room: Room) -> RoomGate:
 	var gate := RoomGate.new()
-	gate.find_room = func(fields: Dictionary) -> Variant:
+	gate.find_room = func(fields: Dictionary, _address: String) -> Variant:
 		return room if fields["room_code"] == room.code else &"not_found"
 	return gate
 
@@ -37,10 +40,11 @@ func poll(now_ms: int) -> int:
 		for peer: int in _links[transport].keys():
 			var link: PeerLink = _links[transport][peer]
 			link.silent_ms += delta
+			link.waiting_ms = 0 if link.room != null else link.waiting_ms + delta
 			link.budget = minf(
 				link.budget + MESSAGES_PER_SECOND * delta / 1000.0, MESSAGES_PER_SECOND
 			)
-			if link.silent_ms > SILENCE_MS:
+			if link.silent_ms > SILENCE_MS or link.waiting_ms > GREET_MS:
 				_cut(link)
 	return delta
 
@@ -78,21 +82,43 @@ func _on_message(peer: int, data: PackedByteArray, transport: Transport) -> void
 		Message.HELLO:
 			if link.room == null:
 				_greet(link, fields)
+		Message.LOGIN:
+			if link.room == null:
+				_answer_login(link, fields)
 		_:
 			if link.room != null:
 				link.room.receive(link, message["kind"] as StringName, fields)
 
 
-func _greet(link: PeerLink, fields: Dictionary) -> void:
+func _answer_login(link: PeerLink, fields: Dictionary) -> void:
+	if _is_stopped(link, fields):
+		return
+	var reason: StringName = check_login.call(fields) if check_login.is_valid() else &"not_found"
+	if reason != &"":
+		_note_try(link.address())
+		_refuse(link, reason)
+		return
+	link.send(Message.GRANTED)
+	link.close()
+
+
+func _is_stopped(link: PeerLink, fields: Dictionary) -> bool:
 	if fields["protocol"] != ProtocolVersion.CURRENT:
 		_refuse(link, &"version")
-		return
+		return true
 	if _too_many_tries(link.address()):
 		_refuse(link, &"rate_limited")
+		return true
+	return false
+
+
+func _greet(link: PeerLink, fields: Dictionary) -> void:
+	if _is_stopped(link, fields):
 		return
-	var found: Variant = find_room.call(fields)
+	var found: Variant = find_room.call(fields, link.address())
 	if not found is Room:
-		_note_try(link.address())
+		if found in COUNTED:
+			_note_try(link.address())
 		_refuse(link, found as StringName)
 		return
 	var reason := (found as Room).join(

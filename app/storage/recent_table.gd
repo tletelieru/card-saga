@@ -1,12 +1,13 @@
 class_name RecentTable
 extends RefCounted
 
-const VERSION := 1
+const VERSION := 2
 const SECTION := "table"
 const KEEP_SECONDS := 600
 const FIELDS: Dictionary[String, int] = {
 	"hosts": TYPE_ARRAY,
 	"port": TYPE_INT,
+	"server": TYPE_STRING,
 	"code": TYPE_STRING,
 	"token": TYPE_STRING,
 	"game": TYPE_STRING,

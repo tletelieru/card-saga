@@ -1,6 +1,8 @@
 extends OxScreen
 
 const MODES: Array[String] = ["MODE_BOTS", "MODE_LOCAL", "MODE_ONLINE"]
+const IDS: Array[StringName] = [&"bots", &"local", &"online"]
+const DEAL_KEYS: Array[String] = ["DEAL", "CREATE_TABLE", "CREATE_ROOM"]
 const TIME_KEYS: Array[String] = ["TIME_30", "TIME_45", "TIME_90", "TIME_NONE"]
 const LEVEL_KEYS: Array[String] = ["LEVEL_EASY", "LEVEL_MEDIUM", "LEVEL_HARD"]
 
@@ -12,6 +14,7 @@ var _hints_toggle: OxToggle
 var _time := 1
 var _time_picker: OxSegmented
 var _deal: OxButton
+var _flow := OxJoinFlow.new()
 
 
 func _init() -> void:
@@ -27,10 +30,9 @@ func _build() -> void:
 	var book := OxButton.create("RULES", Router.go.bind(&"rules"), OxButton.Kind.SMALL)
 	set_top_bar(OxTopBar.create("GAME_%s" % key, true, [book]))
 	body.add_child(OxLabel.create("PLAY"))
-	var modes := OxSegmented.create(MODES, int(_is_local()), _on_mode_changed)
+	var modes := OxSegmented.create(MODES, IDS.find(Router.mode), _on_mode_changed)
 	if not Lobby.is_supported():
 		modes.disable_option(1)
-	modes.disable_option(2)
 	body.add_child(modes)
 	body.add_child(OxLabel.create("PLAYERS"))
 	var counts: Array[String] = []
@@ -51,6 +53,8 @@ func _build() -> void:
 	body.add_child(note)
 	_deal = OxButton.create("DEAL", _on_deal, OxButton.Kind.PRIMARY)
 	footer.add_child(_deal)
+	_flow.cancelled.connect(Lobby.leave)
+	add_child(_flow)
 	_show_mode()
 	OxMusic.play(TrackMap.track(game, &"setup"))
 
@@ -73,18 +77,25 @@ func _save_choices() -> void:
 	Settings.update(&"setups", all)
 
 
-func _is_local() -> bool:
-	return Router.mode == &"local"
+func _is_alone() -> bool:
+	return Router.mode == &"bots"
+
+
+func handle_back() -> bool:
+	if _flow.is_waiting():
+		_flow.abort()
+		return true
+	return super()
 
 
 func _show_mode() -> void:
-	_hints_toggle.disabled = _is_local() or _level != 0
-	_time_picker.disabled = not _is_local()
-	_deal.text = "CREATE_TABLE" if _is_local() else "DEAL"
+	_hints_toggle.disabled = not _is_alone() or _level != 0
+	_time_picker.disabled = _is_alone()
+	_deal.text = DEAL_KEYS[IDS.find(Router.mode)]
 
 
 func _on_mode_changed(index: int) -> void:
-	Router.mode = &"local" if index == 1 else &"bots"
+	Router.mode = IDS[index]
 	_show_mode()
 
 
@@ -106,7 +117,7 @@ func _on_hints_changed(value: bool) -> void:
 
 
 func _on_deal() -> void:
-	if SavedMatch.read().is_empty():
+	if Router.mode == &"online" or SavedMatch.read().is_empty():
 		_start()
 		return
 	var replace := OxButton.create("START_NEW", Callable(), OxButton.Kind.DANGER)
@@ -124,7 +135,10 @@ func _on_deal() -> void:
 
 func _start() -> void:
 	_save_choices()
-	if _is_local():
+	if Router.mode == &"online":
+		_create_online()
+		return
+	if Router.mode == &"local":
 		SavedMatch.clear()
 		var error := Lobby.create_table(
 			game, _options[_players], GameModule.LEVELS[_level], Room.TURN_OPTIONS[_time]
@@ -136,3 +150,25 @@ func _start() -> void:
 		return
 	Session.start(game, _options[_players], GameModule.LEVELS[_level], _hints)
 	Router.open_table()
+
+
+func _create_online() -> void:
+	if not ServerLogin.is_ready():
+		Router.open_online()
+		return
+	if not Lobby.failed.is_connected(_on_failed):
+		Lobby.failed.connect(_on_failed)
+		Lobby.room_changed.connect(_on_created)
+	_flow.wait("CREATING_ROOM")
+	Lobby.create_online(
+		game, _options[_players], GameModule.LEVELS[_level], Room.TURN_OPTIONS[_time]
+	)
+
+
+func _on_created() -> void:
+	if Lobby.is_online():
+		Router.open_lobby()
+
+
+func _on_failed(reason: StringName) -> void:
+	_flow.explain(reason, true)

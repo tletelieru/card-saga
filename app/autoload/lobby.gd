@@ -6,10 +6,12 @@ signal failed(reason: StringName)
 signal ended(reason: StringName)
 
 const SAVE_SECONDS := 20.0
+const ONLINE_CONNECT_MS := 10000
 
 var client: RoomClient
 var hotspot := false
 var scanned: JoinLink
+var server := ""
 var end_reason := &""
 var _room: Room
 var _gate: RoomGate
@@ -49,11 +51,21 @@ func is_active() -> bool:
 	return client != null
 
 
+func is_online() -> bool:
+	return client != null and not server.is_empty()
+
+
+func app_version() -> String:
+	return ProjectSettings.get_setting("application/config/version")
+
+
 func is_host() -> bool:
 	return _room != null
 
 
 func link() -> JoinLink:
+	if is_online():
+		return JoinLink.online(server, client.code)
 	var hosts := LanDiscovery.addresses() if is_host() else _hosts
 	return JoinLink.create(hosts, _port, client.code)
 
@@ -80,7 +92,24 @@ func join(hosts: Array[String], port: int, code: String, token: String = "") -> 
 	_use(RoomClient.create(openers, code, Settings.text(&"player_name"), token))
 
 
+func create_online(game: StringName, players: int, level: StringName, turn_seconds: int) -> void:
+	var request := {
+		"game": String(game),
+		"players": players,
+		"level": String(level),
+		"turn_seconds": turn_seconds,
+	}
+	_go_online("", "", request)
+
+
+func join_online(code: String, token: String = "") -> void:
+	_go_online(code, token, {})
+
+
 func rejoin(table: Dictionary) -> void:
+	if not (table["server"] as String).is_empty():
+		join_online(table["code"] as String, table["token"] as String)
+		return
 	var hosts: Array[String] = []
 	hosts.assign(table["hosts"] as Array)
 	join(hosts, table["port"] as int, table["code"] as String, table["token"] as String)
@@ -91,6 +120,7 @@ func leave() -> void:
 		return
 	var old := client
 	client = null
+	server = ""
 	_disconnect(old)
 	old.leave()
 	_leaving.append(old)
@@ -104,6 +134,16 @@ func away_seconds(seat: int) -> int:
 		return -1
 	var away: int = details["away_ms"] + Time.get_ticks_msec() - _room_at
 	return maxi(ceili((Room.COVER_AFTER_MS - away) / 1000.0), 0)
+
+
+func _go_online(code: String, token: String, request: Dictionary) -> void:
+	leave()
+	server = ServerLogin.address
+	var opener := WebSocketClient.open.bind(ServerAddress.socket_url(server), ONLINE_CONNECT_MS)
+	var next := RoomClient.create([opener], code, Settings.text(&"player_name"), token)
+	next.login = ServerLogin.fields()
+	next.create_request = request
+	_use(next)
 
 
 func _open(room: Room, token: String) -> Error:
@@ -129,7 +169,7 @@ func _open(room: Room, token: String) -> Error:
 
 func _use(next: RoomClient) -> void:
 	client = next
-	client.app_version = ProjectSettings.get_setting("application/config/version")
+	client.app_version = app_version()
 	end_reason = &""
 	_round = 0
 	client.joined.connect(_remember)
@@ -223,7 +263,8 @@ func _drop(reason: StringName) -> void:
 	end_reason = reason
 	_disconnect(client)
 	client = null
-	if reason != &"lost":
+	server = ""
+	if not reason in [&"lost", &"unreachable"]:
 		RecentTable.clear()
 	_shut()
 
@@ -252,6 +293,7 @@ func _remember() -> void:
 			{
 				"hosts": Array(_hosts),
 				"port": _port,
+				"server": server,
 				"code": client.code,
 				"token": client.token,
 				"game": String(client.room["game"]),

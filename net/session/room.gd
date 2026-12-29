@@ -5,6 +5,7 @@ signal match_changed(host: MatchHost)
 signal match_ended
 signal finished(reason: StringName)
 
+const VERSION := 1
 const LOBBY := &"lobby"
 const PLAYING := &"playing"
 const OVER := &"over"
@@ -27,6 +28,7 @@ var turn_seconds := 45
 var phase := LOBBY
 var host: MatchHost
 var bot_name := "Bot {number}"
+var dirty := true
 var creator_gone_closes := true
 var _members: Dictionary[int, RoomMember] = {}
 var _creator := 0
@@ -60,6 +62,86 @@ static func continue_match(saved: MatchHost) -> Room:
 	return room
 
 
+static func from_request(request: Dictionary) -> Room:
+	var id: Variant = request.get("game")
+	var count: Variant = request.get("players")
+	var bots: Variant = request.get("level")
+	var seconds: Variant = request.get("turn_seconds")
+	if not (id is String and count is int and bots is String and seconds is int):
+		return null
+	var game_id := StringName(id as String)
+	if not GameRegistry.has(game_id) or not count in GameRegistry.module(game_id).seat_options():
+		return null
+	if not StringName(bots as String) in GameModule.LEVELS or not seconds in TURN_OPTIONS:
+		return null
+	var room := create(game_id, count as int, StringName(bots as String))
+	room.turn_seconds = seconds
+	return room
+
+
+func to_data() -> Dictionary:
+	var members := {}
+	for seat in _members:
+		var member := _members[seat]
+		members[seat] = {
+			"id": member.id,
+			"name": member.player_name,
+			"token": member.token,
+			"ready": member.ready
+		}
+	return {
+		"version": VERSION,
+		"id": id,
+		"code": code,
+		"game": game,
+		"players": players,
+		"level": level,
+		"options": options,
+		"turn_seconds": turn_seconds,
+		"phase": phase,
+		"creator": _creator,
+		"next_id": _next_id,
+		"round": _round,
+		"members": members,
+		"match": snapshot(),
+	}
+
+
+static func from_data(data: Dictionary) -> Room:
+	if data.get("version") != VERSION or not GameRegistry.has(data["game"] as StringName):
+		return null
+	var room := create(
+		data["game"] as StringName, data["players"] as int, data["level"] as StringName
+	)
+	var stored: Dictionary = data["match"]
+	if not stored.is_empty():
+		room.host = MatchHost.restore(stored)
+		if room.host == null:
+			return null
+	room.id = data["id"]
+	room.code = data["code"]
+	room.options = data["options"]
+	room.turn_seconds = data["turn_seconds"]
+	room.phase = data["phase"]
+	room._creator = data["creator"]
+	room._next_id = data["next_id"]
+	room._round = data["round"]
+	var members: Dictionary = data["members"]
+	for seat: int in members:
+		var member := RoomMember.new()
+		member.id = members[seat]["id"]
+		member.player_name = members[seat]["name"]
+		member.token = members[seat]["token"]
+		member.ready = members[seat]["ready"]
+		room._members[seat] = member
+	if room.phase == PLAYING:
+		room._listen()
+		room._acting = room.host.acting_seats()
+		room._clock.limit_ms = room.turn_seconds * 1000
+		room._clock.start()
+	return room
+
+
 func join(link: PeerLink, player_name: String, token: String) -> StringName:
 	if phase == CLOSED:
 		return &"not_found"
@@ -85,6 +167,7 @@ func join(link: PeerLink, player_name: String, token: String) -> StringName:
 		if phase == PLAYING:
 			host.restore_player(seat)
 		_send_view(seat, host.view_of(seat))
+	_pass_creator()
 	_sync_clock()
 	_broadcast_room()
 	return &""
@@ -133,7 +216,7 @@ func leave(seat: int) -> void:
 	if _is_creator(seat) and creator_gone_closes:
 		close(&"creator_left")
 		return
-	member.away_ms = 0
+	member.away_ms = COVER_AFTER_MS
 	if phase == PLAYING:
 		_cover(seat)
 	elif not is_continuing():
@@ -222,7 +305,7 @@ func tick(delta_ms: int) -> void:
 		elif member.away_ms >= FORGET_AFTER_MS and not is_continuing():
 			_members.erase(seat)
 			_broadcast_room()
-	if phase != PLAYING:
+	if phase != PLAYING or online_people() == 0:
 		return
 	if _grace > 0:
 		_grace -= delta_ms
@@ -366,7 +449,7 @@ func _pass_creator() -> void:
 	if creator_gone_closes:
 		return
 	for seat in _members:
-		if _is_creator(seat) and _members[seat].is_online():
+		if _is_creator(seat) and _members[seat].away_ms < COVER_AFTER_MS:
 			return
 	for seat in _members:
 		if _members[seat].is_online():
@@ -376,6 +459,7 @@ func _pass_creator() -> void:
 
 func _on_view_ready(seat: int, _seq: int, view: Dictionary) -> void:
 	if seat == 0:
+		dirty = true
 		_acting = host.acting_seats()
 		_clock.start()
 		_sync_clock()
@@ -421,6 +505,7 @@ func _sync_clock() -> void:
 
 
 func _broadcast_room() -> void:
+	dirty = true
 	var room := describe()
 	for seat in _members:
 		if _members[seat].is_online():
