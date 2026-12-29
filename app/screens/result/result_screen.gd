@@ -29,12 +29,13 @@ func _build() -> void:
 		body.add_child(OxLabel.create("TIEBREAK", &"OxMuted", true).centered())
 	if score.has("note"):
 		body.add_child(OxLabel.create(score["note"] as String, &"OxMuted", true).centered())
+	var low: bool = score.get("low_wins", false)
 	var order := Array(range(points.size()))
 	order.sort_custom(
 		func(a: int, b: int) -> bool:
 			if winners.has(a) != winners.has(b):
 				return winners.has(a)
-			return points[a] > points[b]
+			return points[a] < points[b] if low else points[a] > points[b]
 	)
 	var box := OxPanel.create()
 	var teams := Standing.teams(score)

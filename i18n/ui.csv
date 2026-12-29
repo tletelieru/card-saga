@@ -408,3 +408,47 @@ PART_OUT,Bajarse,Going out
 PART_SETS,Juegos largos,Long sets
 PART_MIRROR,Espejo,Mirror
 PART_WILDS,Comodines,Wilds
+SETUP_CARIOCA,"Diez rondas, cada una con un contrato de tríos y escalas. Gana el menor total.","Ten rounds, each with a contract of trios and runs. The lowest total wins."
+HINTS_CARIOCA,Solo en fácil: avisa cuando ya tienes el contrato,Easy only: tells you when you have the contract
+RULES_CARIOCA,Reglas de Carioca,Carioca rules
+RULES_ROUNDS,Rondas,Rounds
+CARD_JOKER,comodín,joker
+ROUND_OF,Ronda {round} de {total},Round {round} of {total}
+CONTRACT_1,2 tríos,2 trios
+CONTRACT_2,1 trío y 1 escala,1 trio and 1 run
+CONTRACT_3,2 escalas,2 runs
+CONTRACT_4,3 tríos,3 trios
+CONTRACT_5,2 tríos y 1 escala,2 trios and 1 run
+CONTRACT_6,1 trío y 2 escalas,1 trio and 2 runs
+CONTRACT_7,3 escalas,3 runs
+CONTRACT_8,2 escalas de 6,2 runs of 6
+CONTRACT_9,Escala loca,Crazy run
+CONTRACT_10,Escala real,Royal run
+CANCEL_CHOICE,Cancelar,Cancel
+LAY_COUNT,Bajar {chosen}/{total},Lay {chosen}/{total}
+CHOOSE_CARDS,Elige las {total} cartas de tu contrato.,Pick the {total} cards of your contract.
+NOT_CONTRACT,Esas cartas no forman el contrato.,Those cards do not make the contract.
+FIRST_TURN,Primer turno: bota una carta.,First turn: discard a card.
+LAY_LATER,Te puedes bajar desde tu segundo turno.,You can lay down from your second turn.
+DISCARD_OR_LAY,"Bota una carta, o toca Bajarse.","Discard a card, or tap Go out."
+JUST_LAID,Ahora bota una carta.,Now discard a card.
+DISCARD_OR_ADD,"Bota una carta, o elige una y toca el juego donde va.","Discard a card, or pick one and tap the set it goes on."
+CARD_CHOSEN_ADD,"Tócala otra vez para botarla, o toca el juego donde va.","Tap it again to discard it, or tap the set it goes on."
+HAS_CONTRACT,Ya tienes el contrato.,You have the contract.
+JUST_TOOK,No puedes botar la carta que acabas de tomar.,You can't discard the card you just took.
+ADD_LATER,Puedes agregar cartas desde tu próximo turno.,You can add cards from your next turn.
+ADD_AFTER_LAYING,"Para agregar cartas, primero tienes que bajarte.","To add cards, lay down first."
+PICK_CARD,Primero elige una carta de tu mano.,Pick a card from your hand first.
+DOES_NOT_FIT,Esa carta no va en ese juego.,That card does not go on that set.
+CALL_CLOSED,¡{name} cerró!,{name} closed!
+CALL_CLOSED_YOU,¡Cerraste!,You closed!
+CLOSED_BY,{name} se quedó sin cartas.,{name} ran out of cards.
+CLOSED_BY_YOU,Te quedaste sin cartas.,You ran out of cards.
+NOBODY_CLOSED,Nadie se quedó sin cartas.,Nobody ran out of cards.
+MOVE_LAY_DOWN,{name} se bajó,{name} laid down
+MOVE_LAY_DOWN_YOU,Te bajaste,You laid down
+MOVE_ADD,{name} agregó {card},{name} added {card}
+MOVE_ADD_YOU,Agregaste {card},You added {card}
+NO_CARDS_LEFT,Sin cartas,No cards left
+LOW_WINS,Gana el menor total después de las {rounds} rondas.,The lowest total after {rounds} rounds wins.
+PART_CLOSED,Rondas cerradas,Rounds closed

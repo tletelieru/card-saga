@@ -4,17 +4,24 @@ extends Control
 const STEP := 17.0
 
 
-static func create(cards: PackedInt32Array, dimmed: bool = false) -> OxMeldView:
+static func create(
+	cards: PackedInt32Array,
+	dimmed: bool = false,
+	card_size: Vector2 = OxCard.SMALL,
+	step: float = STEP
+) -> OxMeldView:
 	var meld := OxMeldView.new()
 	for index in cards.size():
-		var card := OxCard.create(cards[index], OxCard.SMALL)
-		card.position.x = STEP * index
+		var card := OxCard.create(cards[index], card_size)
+		card.position.x = step * index
 		card.dimmed = dimmed
 		meld.add_child(card)
-	meld.custom_minimum_size = Vector2(
-		OxCard.SMALL.x + STEP * maxi(cards.size() - 1, 0), OxCard.SMALL.y
-	)
+	meld.custom_minimum_size = Vector2(width_of(cards.size(), card_size, step), card_size.y)
 	return meld
+
+
+static func width_of(count: int, card_size: Vector2 = OxCard.SMALL, step: float = STEP) -> float:
+	return card_size.x + step * maxi(count - 1, 0)
 
 
 static func row(melds: Array[PackedInt32Array], loose: PackedInt32Array) -> HFlowContainer:

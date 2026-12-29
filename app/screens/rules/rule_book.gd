@@ -165,12 +165,67 @@ const TELE: Array[Dictionary] = [
 		]
 	},
 ]
+const CARIOCA: Array[Dictionary] = [
+	{
+		"tab": "RULES_BASE",
+		"rules":
+		[
+			["RULE_CARIOCA_DECK", "AT AD AH AP JK"],
+			["RULE_CARIOCA_ROUNDS", ""],
+			["RULE_CARIOCA_GOAL", ""],
+			["RULE_CARIOCA_TRIO", "5T 5H 5P"],
+			["RULE_CARIOCA_RUN", "8P 9P 10P JP"],
+			["RULE_CARIOCA_ACE", "QH KH AH 2H 3H"],
+			["RULE_CARIOCA_JOKER", "4H JK 6H 7H"],
+		]
+	},
+	{
+		"tab": "RULES_ROUNDS",
+		"rules":
+		[
+			["RULE_CARIOCA_ROUND_1", "7H 7P 7T + KD KT KH"],
+			["RULE_CARIOCA_ROUND_2", "9H 9P 9T + 3D 4D 5D 6D"],
+			["RULE_CARIOCA_ROUND_3", "2T 3T 4T 5T + 8H 9H 10H JH"],
+			["RULE_CARIOCA_ROUND_4", "4P 4H 4D + 8T 8D 8P + QH QP QT"],
+			["RULE_CARIOCA_ROUND_5", "5H 5T 5P + 10D 10P 10H + 6P 7P 8P 9P"],
+			["RULE_CARIOCA_ROUND_6", "AD AP AH + 3H 4H 5H 6H + 9T 10T JT QT"],
+			["RULE_CARIOCA_ROUND_7", "AT 2T 3T 4T + 5D 6D 7D 8D + 10P JP QP KP"],
+			["RULE_CARIOCA_ROUND_8", "3T 4T 5T 6T 7T 8T + 8D 9D 10D JD QD KD"],
+			["RULE_CARIOCA_ROUND_9", "AP 2H 3D 4T 5P 6H JK 8T 9P 10H JD QT KP"],
+			["RULE_CARIOCA_ROUND_10", "AH 2H 3H 4H 5H 6H 7H 8H 9H 10H JH QH KH"],
+		]
+	},
+	{
+		"tab": "RULES_TURN",
+		"rules":
+		[
+			["RULE_CARIOCA_DRAW", ""],
+			["RULE_CARIOCA_FIRST", ""],
+			["RULE_CARIOCA_LAY", "6T 6D 6H + 2P 3P 4P 5P"],
+			["RULE_CARIOCA_ADD", "6T 6D 6H 6P"],
+			["RULE_CARIOCA_ENDS", "JK 9D 10D JD QD"],
+			["RULE_CARIOCA_DISCARD", ""],
+			["RULE_CARIOCA_CLOSE", ""],
+			["RULE_CARIOCA_RESHUFFLE", ""],
+		]
+	},
+	{
+		"tab": "RULES_POINTS",
+		"rules":
+		[
+			["RULE_CARIOCA_POINTS", ""],
+			["RULE_CARIOCA_VALUES", "7D =7 KH =10 AP =20 JK =30"],
+			["RULE_CARIOCA_TIE", ""],
+		]
+	},
+]
 const BOOKS: Dictionary[StringName, Array] = {
-	&"brisca": BRISCA, &"escoba": ESCOBA, &"trebol": TREBOL, &"tele": TELE
+	&"brisca": BRISCA, &"escoba": ESCOBA, &"trebol": TREBOL, &"tele": TELE, &"carioca": CARIOCA
 }
 const WORDS: Dictionary[String, String] = {">": "RULE_THEN", "=": "RULE_WINS", "|": "RULE_OR"}
 const SUITS := "oceb"
 const FRENCH_SUITS := "TDHP"
+const JOKER := "JK"
 const LETTERS := {"A": 1, "J": 11, "Q": 12, "K": 13}
 
 
@@ -178,7 +233,13 @@ static func sections(game: StringName) -> Array:
 	return BOOKS[game]
 
 
+static func are_sets(game: StringName) -> bool:
+	return game == &"carioca"
+
+
 static func is_card(code: String) -> bool:
+	if code == JOKER:
+		return true
 	var rank := code.left(-1)
 	if code.right(1) in FRENCH_SUITS:
 		return rank.is_valid_int() or LETTERS.has(rank)
@@ -186,6 +247,8 @@ static func is_card(code: String) -> bool:
 
 
 static func parse(code: String) -> int:
+	if code == JOKER:
+		return CardCode.make(FrenchDeck.JOKER, 0)
 	var rank := code.left(-1)
 	if code.right(1) in FRENCH_SUITS:
 		var number: int = LETTERS.get(rank, int(rank))

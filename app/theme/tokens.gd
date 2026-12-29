@@ -41,6 +41,7 @@ const SPANISH_SUITS: Array[Color] = [
 const FRENCH_SUITS: Array[Color] = [
 	Color("#1c2230"), Color("#c2362f"), Color("#c2362f"), Color("#1c2230")
 ]
+const JOKER := Color("#6b3fa0")
 
 const PIXEL := 3
 const GAP := 10

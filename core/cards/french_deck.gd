@@ -8,6 +8,8 @@ const PER_SUIT := 13
 const SIZE := 52
 const ACE := 1
 const HIGH_ACE := 14
+const JOKER := 4
+const JOKERS := 4
 
 
 static func index_of(card: int) -> int:
@@ -51,3 +53,14 @@ static func is_red(card: int) -> bool:
 static func cyclic_gap(first: int, second: int) -> int:
 	var gap := absi(CardCode.rank(first) - CardCode.rank(second))
 	return mini(gap, PER_SUIT - gap)
+
+
+static func with_jokers() -> PackedInt32Array:
+	var cards := double_deck()
+	for copy in JOKERS:
+		cards.append(CardCode.make(JOKER, 0, copy))
+	return cards
+
+
+static func is_joker(card: int) -> bool:
+	return CardCode.suit(card) == JOKER

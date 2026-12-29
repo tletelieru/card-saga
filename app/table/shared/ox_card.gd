@@ -68,6 +68,10 @@ static func use_deck_of(game: StringName) -> void:
 	french = game in FRENCH_GAMES
 
 
+static func is_joker(card_code: int) -> bool:
+	return FrenchDeck.is_joker(card_code)
+
+
 static func suit_key(suit: int) -> String:
 	return "SUIT_%s" % String(shape_of(suit)).to_upper()
 
@@ -85,6 +89,8 @@ static func label_of(rank: int) -> String:
 
 
 static func describe(card_code: int) -> String:
+	if is_joker(card_code):
+		return TranslationServer.translate("CARD_JOKER")
 	var rank := CardCode.rank(card_code)
 	var name_key: String = LETTERS.get(rank, str(rank)) if french else RANKS.get(rank, str(rank))
 	return (
@@ -167,6 +173,9 @@ func _edge_color() -> Color:
 
 
 func _draw_face(pixel: float) -> void:
+	if is_joker(card):
+		_draw_joker(pixel)
+		return
 	var suit := CardCode.suit(card)
 	var color := color_of(suit)
 	var font := get_theme_default_font()
@@ -180,6 +189,17 @@ func _draw_face(pixel: float) -> void:
 	OxIcon.draw_shape(
 		self, shape_of(suit), Rect2(middle - Vector2.ONE * side / 2.0, Vector2.ONE * side), color
 	)
+
+
+func _draw_joker(pixel: float) -> void:
+	var middle := Vector2(size.x / 2.0, size.y * 0.62)
+	for part: Array in [
+		[Vector2.ONE * pixel * 2.0, 0.3], [middle - size.x * Vector2.ONE * 0.3, 0.6]
+	]:
+		var side: float = floorf(size.x * part[1])
+		OxIcon.draw_shape(
+			self, &"star", Rect2(part[0] as Vector2, Vector2.ONE * side), Tokens.JOKER
+		)
 
 
 static func draw_slot(canvas: Control, area: Rect2) -> void:

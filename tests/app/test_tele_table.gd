@@ -5,7 +5,7 @@ extends TableSuite
 func test_drawing_needs_two_taps() -> void:
 	var table := await _open(2, false, &"tele")
 	await _until_my_turn(table)
-	var deck: OxDeckPile = table.get(&"_deck")
+	var deck: OxDeckPile = table.get(&"deck")
 	var before := (Session.view()["hand"] as PackedInt32Array).size()
 	deck.pressed.emit()
 	assert_bool(Session.view()["drawn"]).is_false()
@@ -37,7 +37,7 @@ func test_going_out_without_sets_only_explains_why() -> void:
 	out.pressed.emit()
 	assert_bool(Session.view()["round_over"]).is_false()
 	assert_str((table.get(&"_status") as Label).text).is_equal(table.tr("NOT_SETS"))
-	(table.get(&"_discards") as OxDiscardPile).pressed.emit()
+	(table.get(&"discards") as OxDiscardPile).pressed.emit()
 	assert_bool((Session.view()["hand"] as PackedInt32Array).has(card)).is_false()
 
 

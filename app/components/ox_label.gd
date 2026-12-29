@@ -1,6 +1,8 @@
 class_name OxLabel
 extends Label
 
+var _shrinking := false
+
 
 static func create(key: String, style: StringName = &"", wrap: bool = false) -> OxLabel:
 	var label := OxLabel.new()
@@ -38,9 +40,14 @@ func shrink_to_fit(value: String) -> void:
 
 
 func _shrink() -> void:
+	if _shrinking or size.x <= 0.0:
+		return
+	_shrinking = true
 	remove_theme_font_size_override(&"font_size")
 	var font := get_theme_font(&"font")
 	var full := get_theme_font_size(&"font_size")
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, full).x
-	if size.x > 0.0 and width > size.x:
+	custom_minimum_size.y = ceilf(font.get_height(full))
+	if width > size.x:
 		add_theme_font_size_override(&"font_size", floori(full * size.x / width))
+	_shrinking = false

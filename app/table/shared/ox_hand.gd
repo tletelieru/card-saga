@@ -10,6 +10,12 @@ const GAP := 6.0
 
 var selected := -1
 var can_play := true
+var several := false:
+	set(value):
+		several = value
+		chosen.clear()
+		select(-1)
+var chosen := PackedInt32Array()
 var _order := PackedInt32Array()
 var _nodes: Dictionary[int, OxCard] = {}
 var _wide := false
@@ -53,6 +59,9 @@ func set_cards(hand: PackedInt32Array, sorter: Callable, moving: bool = true) ->
 			_nodes[card] = _create(card)
 	if not _order.has(selected):
 		selected = -1
+	for card in chosen.duplicate():
+		if not _order.has(card):
+			chosen.remove_at(chosen.find(card))
 	_place(OxMotion.QUICK if moving else 0.0)
 
 
@@ -66,6 +75,10 @@ func sort(sorter: Callable) -> void:
 func select(card: int) -> void:
 	selected = card
 	_place(OxMotion.QUICK)
+
+
+func is_raised(card: int) -> bool:
+	return card == selected or chosen.has(card)
 
 
 func dim(cards_to_dim: Array[int]) -> void:
@@ -94,14 +107,14 @@ func _place(duration: float) -> void:
 	for index in _order.size():
 		var card := _order[index]
 		var node := _nodes[card]
-		node.selected = card == selected
+		node.selected = is_raised(card)
 		move_child(node, index)
 		if node.dragging:
 			node.z_index = 1
 			continue
 		node.z_index = 0
 		var target := _slot(index)
-		if card == selected:
+		if is_raised(card):
 			target.y -= OxCard.RAISE
 		OxMotion.move(node, target, duration)
 
@@ -129,10 +142,22 @@ func _slot(index: int) -> Vector2:
 func _on_pressed(card: int) -> void:
 	if _nodes[card].dragging:
 		return
+	if several:
+		_toggle(card)
+		return
 	if selected == card:
 		card_confirmed.emit(card)
 		return
 	select(card)
+	card_selected.emit(card)
+
+
+func _toggle(card: int) -> void:
+	if chosen.has(card):
+		chosen.remove_at(chosen.find(card))
+	else:
+		chosen.append(card)
+	_place(OxMotion.QUICK)
 	card_selected.emit(card)
 
 
@@ -143,7 +168,7 @@ func _on_drag_started(card: int) -> void:
 func _on_dropped(card: int) -> void:
 	var node := _nodes[card]
 	var center := node.position + node.size / 2.0
-	if center.y < -node.size.y / 3.0:
+	if center.y < -node.size.y / 3.0 and not several:
 		node.dragging = false
 		card_confirmed.emit(card)
 		_place(OxMotion.QUICK)

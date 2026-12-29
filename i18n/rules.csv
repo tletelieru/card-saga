@@ -77,3 +77,31 @@ RULE_TELE_POINTS_CARDS,Todos suman lo que tienen: 1 por el espejo y 1 por cada c
 RULE_TELE_POINTS_SETS,Un trío o escala de 5 o más suma 1 por cada carta después de la cuarta.,A trio or run of 5 or more scores 1 for each card after the fourth.
 RULE_TELE_GOAL,"Gana quien llega primero a 25. Si varios lo pasan, gana el total más alto.","First to 25 wins. If several pass it, the highest total wins."
 RULE_TELE_TIE,"Si empatan, gana quien se bajó. Si esa persona no está en el empate, se juega otra ronda.","On a tie, whoever went out wins. If that person is not tied, another round is played."
+RULE_CARIOCA_DECK,"Dos naipes ingleses y 4 comodines, 108 cartas. De 2 a 5 jugadores, con 12 cartas cada uno.","Two standard decks and 4 jokers, 108 cards. 2 to 5 players with 12 cards each."
+RULE_CARIOCA_ROUNDS,"Son diez rondas, cada una con un contrato que hay que bajar.","There are ten rounds, each with a contract to lay down."
+RULE_CARIOCA_GOAL,Gana el menor total después de las diez rondas.,The lowest total after the ten rounds wins.
+RULE_CARIOCA_TRIO,Trío: 3 cartas del mismo número. Dos tríos no pueden ser del mismo número.,Trio: 3 cards of the same number. Two trios can't share a number.
+RULE_CARIOCA_RUN,"Escala: 4 cartas seguidas de la misma pinta, salvo en la escala loca.","Run: 4 cards in a row of the same suit, except in the crazy run."
+RULE_CARIOCA_ACE,"El As va entre la K y el 2, así que la escala puede dar la vuelta.","The Ace goes between the King and the 2, so a run can wrap around."
+RULE_CARIOCA_JOKER,"El comodín reemplaza cualquier carta: uno como máximo por trío, y nunca dos juntos en una escala.","A joker replaces any card: at most one per trio, and never two together in a run."
+RULE_CARIOCA_ROUND_1,1. Dos tríos.,1. Two trios.
+RULE_CARIOCA_ROUND_2,2. Un trío y una escala.,2. A trio and a run.
+RULE_CARIOCA_ROUND_3,3. Dos escalas.,3. Two runs.
+RULE_CARIOCA_ROUND_4,4. Tres tríos.,4. Three trios.
+RULE_CARIOCA_ROUND_5,5. Dos tríos y una escala.,5. Two trios and a run.
+RULE_CARIOCA_ROUND_6,6. Un trío y dos escalas.,6. A trio and two runs.
+RULE_CARIOCA_ROUND_7,7. Tres escalas.,7. Three runs.
+RULE_CARIOCA_ROUND_8,8. Dos escalas de 6 cartas.,8. Two runs of 6 cards.
+RULE_CARIOCA_ROUND_9,"9. Escala loca: 13 cartas seguidas, una de cada número, con pintas mezcladas.","9. Crazy run: 13 cards in a row, one of each number, in any suits."
+RULE_CARIOCA_ROUND_10,10. Escala real: las 13 cartas de una pinta.,10. Royal run: all 13 cards of one suit.
+RULE_CARIOCA_DRAW,En tu turno sacas del mazo o tomas la última botada. El primer toque levanta la carta y el segundo la saca.,"On your turn, draw from the deck or take the last discard. The first tap lifts the card and the second takes it."
+RULE_CARIOCA_FIRST,En tu primer turno de cada ronda solo sacas y botas.,On your first turn of each round you only draw and discard.
+RULE_CARIOCA_LAY,"Desde tu segundo turno te bajas una vez por ronda, con las cartas justas del contrato.","From your second turn you lay down once per round, with exactly the cards in the contract."
+RULE_CARIOCA_ADD,"Desde el turno siguiente puedes agregar cartas a cualquier juego de la mesa, tuyo o de otra persona.","From the next turn you can add cards to any set on the table, yours or someone else's."
+RULE_CARIOCA_ENDS,"La escala crece por las dos puntas. Si un comodín cabe en ambas, toca la punta donde lo quieres.","A run grows at both ends. If a joker fits at both, tap the end where you want it."
+RULE_CARIOCA_DISCARD,Terminas botando una carta. No puede ser la que acabas de tomar de las botadas.,End your turn by discarding a card. It can't be the one you just took from the discards.
+RULE_CARIOCA_CLOSE,Quien se queda sin cartas cierra la ronda.,Whoever runs out of cards closes the round.
+RULE_CARIOCA_RESHUFFLE,"Si se acaba el mazo, se revuelven las botadas.","If the deck runs out, the discards are shuffled."
+RULE_CARIOCA_POINTS,Las cartas que quedan en la mano suman en contra.,Cards left in hand count against you.
+RULE_CARIOCA_VALUES,"Los números valen lo que dicen. J, Q y K valen 10, el As 20 y el comodín 30.","Numbers are worth their value. J, Q and K are 10, the Ace 20 and the joker 30."
+RULE_CARIOCA_TIE,"Si empatan en el menor total, comparten el primer lugar.","If the lowest total is tied, they share first place."

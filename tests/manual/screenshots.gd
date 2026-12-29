@@ -59,6 +59,15 @@ const SHOTS: Array[Array] = [
 	[&"tele_table", PHONE, {&"open_scores": true, &"until": 3, &"bots": true}, 9],
 	[&"result", PHONE, {&"game": &"tele", &"bots": true}, 9999],
 	[&"rules", PHONE, {&"game": &"tele", &"tab": 1}, 0],
+	[&"carioca_table", PHONE, {&"bots": true, &"until": 2}, 40],
+	[&"carioca_table", PHONE, {&"theme": 2, &"players": 5, &"bots": true, &"until": 7}, 150],
+	[&"carioca_table", SMALL, {&"text_size": 2, &"players": 5, &"bots": true, &"until": 5}, 70],
+	[&"carioca_table", WIDE, {&"players": 5, &"bots": true, &"until": 4}, 60],
+	[&"carioca_table", PHONE, {&"round_over": true, &"bots": true}, 9999],
+	[&"carioca_table", PHONE, {&"open_scores": true, &"until": 9, &"bots": true}, 9],
+	[&"result", PHONE, {&"game": &"carioca", &"bots": true}, 9999],
+	[&"rules", PHONE, {&"game": &"carioca", &"tab": 1}, 0],
+	[&"carioca_table", PHONE, {&"laying": true, &"bots": true, &"until": 5}, 12],
 ]
 
 var _action_id := 0
@@ -111,6 +120,8 @@ func _run() -> void:
 		await process_frame
 		if extra.has(&"open_scores"):
 			screen.call(&"_show_scores")
+		if extra.has(&"laying"):
+			screen.call(&"_on_lay_down")
 		if extra.has(&"tab"):
 			screen.call(&"_fill", extra[&"tab"])
 		if extra.has(&"pick"):

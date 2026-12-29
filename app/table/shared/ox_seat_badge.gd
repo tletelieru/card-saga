@@ -21,7 +21,7 @@ func _init() -> void:
 
 
 func set_detail(text: String) -> void:
-	_detail.text = text
+	_detail.shrink_to_fit(text)
 
 
 func set_count(count: int) -> void:

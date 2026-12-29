@@ -7,7 +7,9 @@ import { pathToFileURL } from 'node:url'
 
 const HERE = import.meta.dirname
 
-export async function openEngine(game: string) {
+export type Patch = { file: string; from: string; to: string }
+
+export async function openEngine(game: string, patches: Patch[] = []) {
   const source = resolve(process.argv[2] ?? join(HERE, '../../../', game))
   const packages = join(source, 'packages')
   registerHooks({
@@ -20,6 +22,14 @@ export async function openEngine(game: string) {
         if (specifier.startsWith('.')) return next(`${specifier}.ts`, context)
         throw error
       }
+    },
+    load(url, context, next) {
+      const loaded = next(url, context)
+      const patch = patches.find((item) => url.endsWith(item.file))
+      if (!patch) return loaded
+      const code = String(loaded.source)
+      if (!code.includes(patch.from)) throw new Error(`${patch.file} changed: check its patch`)
+      return { ...loaded, source: code.replace(patch.from, patch.to) }
     },
   })
   const load = (name: string) => import(pathToFileURL(join(packages, name, 'src/index.ts')).href)

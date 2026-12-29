@@ -13,9 +13,11 @@ static func place(score: Dictionary, seat: int) -> int:
 		return 1
 	var points: PackedInt32Array = score["points"]
 	var team := teams(score)
+	var low: bool = score.get("low_wins", false)
 	var ahead := {}
 	for other in points.size():
-		if team[other] != team[seat] and (points[other] > points[seat] or winners.has(other)):
+		var better := points[other] < points[seat] if low else points[other] > points[seat]
+		if team[other] != team[seat] and (better or winners.has(other)):
 			ahead[team[other]] = true
 	return ahead.size() + 1
 

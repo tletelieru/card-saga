@@ -32,10 +32,21 @@ func _fill(index: int) -> void:
 		_list.add_child(box)
 
 
-func _example(text: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override(&"separation", 6)
+func _example(text: String) -> HFlowContainer:
+	var row := HFlowContainer.new()
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"h_separation", 6)
+	row.add_theme_constant_override(&"v_separation", 6)
+	var groups := text.split(" + ") if RuleBook.are_sets(game) else PackedStringArray()
+	for group in groups:
+		var cards := PackedInt32Array()
+		for part in group.split(" "):
+			if RuleBook.is_card(part):
+				cards.append(RuleBook.parse(part))
+		if cards.size() == group.split(" ").size() and cards.size() > 2:
+			row.add_child(OxMeldView.create(cards))
+	if row.get_child_count() > 0:
+		return row
 	for part in text.split(" "):
 		if RuleBook.is_card(part):
 			row.add_child(OxCard.create(RuleBook.parse(part), OxCard.SMALL))
