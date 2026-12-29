@@ -11,7 +11,7 @@ Requires Godot 4.8 and Node 24. Set `GODOT_BIN` to the Godot program if it isn't
 
 ```sh
 node tools/godot.mjs import
-node tools/web.mjs            # http://localhost:5191/card-saga/
+node tools/web.mjs            # http://localhost:5195/card-saga/
 ```
 
 | Command | What it does |

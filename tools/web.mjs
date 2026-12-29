@@ -14,7 +14,7 @@ const TYPES = {
 }
 
 const args = process.argv.slice(2)
-const port = Number(args[args.indexOf('--port') + 1]) || 5191
+const port = Number(args[args.indexOf('--port') + 1]) || 5195
 
 if (!args.includes('--no-export')) {
   mkdirSync(OUTPUT, { recursive: true })
