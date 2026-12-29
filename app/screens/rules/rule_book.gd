@@ -80,9 +80,54 @@ const ESCOBA: Array[Dictionary] = [
 		]
 	},
 ]
-const BOOKS: Dictionary[StringName, Array] = {&"brisca": BRISCA, &"escoba": ESCOBA}
+const TREBOL: Array[Dictionary] = [
+	{
+		"tab": "RULES_BASE",
+		"rules":
+		[
+			["RULE_TREBOL_DECK", "AT AD AH AP"],
+			["RULE_TREBOL_TRICKS", "2D"],
+			["RULE_TREBOL_SIX", ""],
+			["RULE_TREBOL_DEALER", ""],
+			["RULE_TREBOL_DEAL", ""],
+			["RULE_TREBOL_LEADER", ""],
+			["RULE_TREBOL_HARD", ""],
+		]
+	},
+	{
+		"tab": "RULES_TRICKS",
+		"rules":
+		[
+			["RULE_TREBOL_FOLLOW", "8D > QD"],
+			["RULE_TREBOL_WINNER", "8D AD KD = AD"],
+			["RULE_TREBOL_NO_TRUMP", "4D AP 6D = 6D"],
+			["RULE_TREBOL_LEAD", ""],
+			["RULE_TREBOL_LAST", ""],
+		]
+	},
+	{
+		"tab": "RULES_GAMES",
+		"rules":
+		[
+			["RULE_TREBOL_GAME_1", "7T"],
+			["RULE_TREBOL_GAME_2", "2H 9H AH"],
+			["RULE_TREBOL_GAME_3", "QT QD QH QP"],
+			["RULE_TREBOL_GAME_4", ""],
+			["RULE_TREBOL_GAME_5", ""],
+			["RULE_TREBOL_GAME_6", "6T 7T 8T"],
+			["RULE_TREBOL_ACE_OF_DIAMONDS", "AD 3D"],
+			["RULE_TREBOL_PASS", ""],
+			["RULE_TREBOL_DOMINO_END", ""],
+		]
+	},
+]
+const BOOKS: Dictionary[StringName, Array] = {
+	&"brisca": BRISCA, &"escoba": ESCOBA, &"trebol": TREBOL
+}
 const WORDS: Dictionary[String, String] = {">": "RULE_THEN", "=": "RULE_WINS", "|": "RULE_OR"}
 const SUITS := "oceb"
+const FRENCH_SUITS := "TDHP"
+const LETTERS := {"A": 1, "J": 11, "Q": 12, "K": 13}
 
 
 static func sections(game: StringName) -> Array:
@@ -90,8 +135,15 @@ static func sections(game: StringName) -> Array:
 
 
 static func is_card(code: String) -> bool:
-	return code.length() > 1 and code.right(1) in SUITS and code.left(-1).is_valid_int()
+	var rank := code.left(-1)
+	if code.right(1) in FRENCH_SUITS:
+		return rank.is_valid_int() or LETTERS.has(rank)
+	return code.right(1) in SUITS and rank.is_valid_int()
 
 
 static func parse(code: String) -> int:
-	return CardCode.make(SUITS.find(code.right(1)), int(code.left(-1)))
+	var rank := code.left(-1)
+	if code.right(1) in FRENCH_SUITS:
+		var number: int = LETTERS.get(rank, int(rank))
+		return CardCode.make(FRENCH_SUITS.find(code.right(1)), number)
+	return CardCode.make(SUITS.find(code.right(1)), int(rank))

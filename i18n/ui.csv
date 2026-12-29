@@ -333,3 +333,32 @@ MOVE_LEFTOVER_YOU,Te llevaste lo que quedaba,You took what was left
 RULES_ESCOBA,Reglas de Escoba,Escoba rules
 RULES_TAKE,Llevar,Taking
 RULE_OR,o,or
+PASS,Pasar,Pass
+PASSED,{name} pasa,{name} passes
+YOU_PASSED,Pasaste,You passed
+CAN_PLAY,Todavía tienes una carta que puedes poner.,You still have a card you can place.
+DOMINO_NO_FIT,Esa carta todavía no se puede poner.,That card does not fit yet.
+CARDS_LEFT,{number} cartas,{number} cards
+GAME_TITLE,Juego,Game
+GAME_OVER_NAME,Fin de {name},{name} is over
+RESUME_TREBOL,"Juego {round} de 6, contra {bots} bots","Game {round} of 6, against {bots} bots"
+HINTS_TREBOL,"Solo en fácil: marca qué cartas puedes jugar y cuál va ganando","Easy only: marks the cards you can play and the one that is winning"
+SETUP_TREBOL,"Son seis juegos seguidos: cinco de bazas y un dominó. En difícil, los bots se alían contra ti.","Six games in a row: five of tricks and one of dominoes. On hard, the bots team up against you."
+SUIT_CLUBS,trébol,clubs
+SUIT_DIAMONDS,caro,diamonds
+SUIT_HEARTS,corazón,hearts
+SUIT_SPADES,pica,spades
+PART_TREBOL,7 de trébol,7 of clubs
+PART_CORAZONES,Corazones,Hearts
+PART_QUINAS,Quinas,Queens
+PART_TODO,Todo,Everything
+PART_NADA,Nada,Nothing
+PART_DOMINO,Dominó,Dominoes
+AIM_TREBOL,Evita bazas y el 7 de trébol,"No tricks, no 7 of clubs"
+AIM_CORAZONES,Gana bazas y corazones,Win tricks and hearts
+AIM_QUINAS,Evita bazas y quinas,Avoid tricks and queens
+AIM_TODO,Gana todo,Win everything
+AIM_NADA,Evita todo,Avoid everything
+AIM_DOMINO,Quédate sin cartas,Run out of cards
+RULES_TREBOL,Reglas de 7 de Trébol,7 of Clubs rules
+RULES_GAMES,Juegos,Games

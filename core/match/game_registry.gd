@@ -2,6 +2,7 @@ class_name GameRegistry
 extends RefCounted
 
 static var _modules: Dictionary[StringName, GameModule] = {
+	&"trebol": TrebolModule.new(),
 	&"brisca": BriscaModule.new(),
 	&"escoba": EscobaModule.new(),
 }

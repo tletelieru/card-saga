@@ -38,6 +38,9 @@ const CARD: Dictionary[StringName, Color] = {
 const SPANISH_SUITS: Array[Color] = [
 	Color("#a87808"), Color("#c2362f"), Color("#2f5fa8"), Color("#2f7d3a")
 ]
+const FRENCH_SUITS: Array[Color] = [
+	Color("#1c2230"), Color("#c2362f"), Color("#c2362f"), Color("#1c2230")
+]
 
 const PIXEL := 3
 const GAP := 10

@@ -226,6 +226,33 @@ func test_a_new_hand_waits_for_the_person() -> void:
 	assert_int(_cards(table.get(&"hand") as OxHand).size()).is_equal(3)
 
 
+func test_dominoes_only_lets_you_pass_without_a_move() -> void:
+	var table := await _open(3, false, &"trebol")
+	var host: MatchHost = Session.get(&"_host")
+	for step in 6000:
+		if Session.view()["round"] == 6:
+			break
+		var legal := host.legal_actions(0)
+		if Session.view()["round_over"]:
+			Session.submit({"type": MatchHost.NEXT})
+		elif not legal.is_empty():
+			Session.submit(legal[0])
+		await get_tree().process_frame
+	var action: OxButton = table.get(&"_main_action")
+	for turn in 40:
+		await _until_my_turn(table)
+		var moves := (Session.view()["moves"] as Array).size()
+		var can_play: bool = Session.view()["legal"][0]["type"] == &"play"
+		assert_bool(action.disabled).is_false()
+		action.pressed.emit()
+		var passed := (Session.view()["moves"] as Array).size() > moves
+		assert_bool(passed).is_equal(not can_play)
+		if not can_play:
+			return
+		await _play_first_legal(table)
+	fail("Never had to pass")
+
+
 func test_many_table_cards_fit() -> void:
 	var cards := OxTableCards.new()
 	add_child(cards)

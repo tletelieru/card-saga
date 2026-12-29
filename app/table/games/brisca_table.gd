@@ -1,16 +1,10 @@
-extends OxTableScreen
+extends OxTrickTable
 
 const LAST_CARDS := 3
 const SUIT_ORDER := 4
 
-var trick_hold := 0.9
-var _trick := OxTrickArea.new()
 var _knock: OxButton
 var _tricks: OxButton
-
-
-func _build_area() -> Control:
-	return _trick
 
 
 func _build_actions() -> void:
@@ -41,14 +35,7 @@ func _weight(card: int, trump: int) -> int:
 
 func _play_change(before: Dictionary, after: Dictionary) -> void:
 	var seat: int = before["turn"]
-	var trick := _cards_on_table(after)
-	var cards: PackedInt32Array = trick["cards"]
-	var card := cards[(before["current"] as PackedInt32Array).size()]
-	var from := hand.card_center(card) if seat == Session.my_seat else anchor(seat)
-	if seat == Session.my_seat:
-		hand.set_cards(after["hand"] as PackedInt32Array, _sorter())
-	OxSfx.play(&"card")
-	await _trick.play(place_of(seat), card, from)
+	await _play_card(before, after)
 	var cantos: Array[Dictionary] = after["cantos"]
 	if cantos.size() > (before["cantos"] as Array).size():
 		OxSfx.play(&"knock")
@@ -56,40 +43,22 @@ func _play_change(before: Dictionary, after: Dictionary) -> void:
 			{"name": seat_name(seat), "points": cantos[-1]["points"]}
 		)
 		await OxCallout.announce(area, text)
-	if not trick["done"]:
-		return
-	_mark_best(cards, trick["leader"] as int)
-	await OxMotion.pause(self, trick_hold)
-	await _trick.collect(anchor(trick["winner"] as int))
+	await _collect_trick(after)
 
 
 func _render() -> void:
 	var trump: int = view["trump"]
 	header.set_card(OxCard.create(trump, OxCard.SMALL))
 	header.set_texts(
-		tr("TRUMP").format({"suit": tr(OxCard.SUITS[CardCode.suit(trump)])}), _trump_holder(trump)
+		tr("TRUMP").format({"suit": tr(OxCard.suit_key(CardCode.suit(trump)))}),
+		_trump_holder(trump)
 	)
-	var cards: PackedInt32Array = view["current"]
-	var shown: Dictionary[OxTrickArea.Place, int] = {}
-	for index in cards.size():
-		shown[place_of(_seat_of(index))] = cards[index]
-	_trick.show_cards(shown)
-	_mark_best(cards, view["leader"] as int)
+	_show_trick()
 	_knock.disabled = not my_turn()
-	var dimmed: Array[int] = []
-	if Session.hints and my_turn():
-		dimmed.assign(
-			Array(hand.cards()).filter(func(card: int) -> bool: return not _allowed(card))
-		)
-	hand.dim(dimmed)
 
 
 func _seat_detail(seat: int) -> String:
 	return tr("POINTS").format({"points": view["score"]["points"][seat]})
-
-
-func _turn_text() -> String:
-	return tr("TAP_AGAIN") if hand.selected >= 0 else tr("YOUR_TURN")
 
 
 func _score_head() -> Array[String]:
@@ -108,27 +77,6 @@ func _score_rows() -> Array[Array]:
 func _score_note() -> String:
 	var tricks: Array[Dictionary] = view["tricks"]
 	return tr("TRICKS_LEFT").format({"number": _most_cards() - tricks.size()})
-
-
-func _recent_plays() -> Array[String]:
-	var plays: Array[String] = []
-	var tricks: Array[Dictionary] = view["tricks"]
-	var groups: Array[Dictionary] = tricks.slice(-1)
-	groups.append({"leader": view["leader"], "cards": view["current"]})
-	for group in groups:
-		var cards: PackedInt32Array = group["cards"]
-		for index in cards.size():
-			var seat: int = (group["leader"] + index) % view["players"]
-			var key := "YOU_PLAYED" if seat == Session.my_seat else "PLAYED"
-			plays.push_front(
-				tr(key).format({"name": seat_name(seat), "card": OxCard.describe(cards[index])})
-			)
-	return plays.slice(0, RECENT)
-
-
-func _on_card_selected(_card: int) -> void:
-	if my_turn():
-		set_status(tr("TAP_AGAIN"))
 
 
 func _on_card_confirmed(card: int) -> void:
@@ -164,43 +112,8 @@ func _explain() -> String:
 		trump
 	)
 	return tr("MUST_%s" % String(rule).to_upper()).format(
-		{"lead": tr(OxCard.SUITS[lead]), "trump": tr(OxCard.SUITS[trump])}
+		{"lead": tr(OxCard.suit_key(lead)), "trump": tr(OxCard.suit_key(trump))}
 	)
-
-
-func _on_sort() -> void:
-	hand.sort(_sorter())
-
-
-func _show_tricks() -> void:
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override(&"separation", 6)
-	var tricks: Array[Dictionary] = view["tricks"]
-	for index in tricks.size():
-		if tricks[index]["winner"] != Session.my_seat:
-			continue
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override(&"separation", 4)
-		var number := OxLabel.literal(str(index + 1), &"OxMuted")
-		number.size_flags_horizontal = Control.SIZE_FILL
-		number.custom_minimum_size.x = 26
-		row.add_child(number)
-		var points := 0
-		for card: int in tricks[index]["cards"]:
-			row.add_child(OxCard.create(card, OxCard.SMALL))
-			points += BriscaRules.POINTS[BriscaRules.to_index(card) % BriscaRules.PER_SUIT]
-		var total := OxLabel.literal(tr("POINTS").format({"points": points}))
-		total.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row.add_child(total)
-		content.add_child(row)
-	if content.get_child_count() == 0:
-		content.add_child(OxLabel.create("NO_TRICKS", &"OxMuted", true))
-	show_panel("MY_TRICKS", content)
-
-
-func _allowed(card: int) -> bool:
-	var legal: Array[Dictionary] = view["legal"]
-	return legal.any(func(action: Dictionary) -> bool: return action["card"] == card)
 
 
 func _can_knock(card: int) -> bool:
@@ -208,34 +121,6 @@ func _can_knock(card: int) -> bool:
 	return legal.any(
 		func(action: Dictionary) -> bool: return action["card"] == card and action["golpe"]
 	)
-
-
-func place_of(seat: int) -> OxTrickArea.Place:
-	var players: int = view["players"]
-	return OxTrickArea.place_of(posmod(seat - Session.my_seat, players), players)
-
-
-func _seat_of(index: int) -> int:
-	return (view["leader"] + index) % view["players"]
-
-
-func _cards_on_table(after: Dictionary) -> Dictionary:
-	var tricks: Array[Dictionary] = after["tricks"]
-	if tricks.size() > (view["tricks"] as Array).size():
-		var last := tricks[-1]
-		return {
-			"cards": last["cards"], "done": true, "winner": last["winner"], "leader": last["leader"]
-		}
-	return {"cards": after["current"], "done": false, "leader": after["leader"]}
-
-
-func _mark_best(cards: PackedInt32Array, leader: int) -> void:
-	if not Session.hints or cards.is_empty():
-		_trick.mark_best(-1)
-		return
-	var trump := CardCode.suit(view["trump"] as int)
-	var seat := leader + BriscaRules.best_of(BriscaRules.to_indexes(cards), trump)
-	_trick.mark_best(place_of(seat % (view["players"] as int)))
 
 
 func _trump_holder(trump: int) -> String:
@@ -247,3 +132,11 @@ func _trump_holder(trump: int) -> String:
 	if played.any(func(cards: PackedInt32Array) -> bool: return cards.has(trump)):
 		return tr("TRUMP_PLAYED")
 	return tr("TRUMP_HELD").format({"name": seat_name(view["dealer"] as int)})
+
+
+func _best_of(cards: PackedInt32Array) -> int:
+	return BriscaRules.best_of(BriscaRules.to_indexes(cards), CardCode.suit(view["trump"] as int))
+
+
+func _points_of(card: int) -> int:
+	return BriscaRules.POINTS[BriscaRules.to_index(card) % BriscaRules.PER_SUIT]

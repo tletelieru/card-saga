@@ -94,7 +94,9 @@ func _play(
 		var action := legal[rng.below(legal.size())]
 		if bot != null:
 			var started := Time.get_ticks_usec()
-			action = bot.choose(module.view_for(state, seat), legal, rng.below(Rng.MASK), 0)
+			var view := module.view_for(state, seat)
+			view["people"] = PackedInt32Array([hero_seat])
+			action = bot.choose(view, legal, rng.below(Rng.MASK), 0)
 			if teams[seat] == teams[hero_seat]:
 				usec += Time.get_ticks_usec() - started
 				moves += 1

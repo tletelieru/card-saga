@@ -3,6 +3,13 @@ extends RefCounted
 
 const HOME := "hub/theme"
 const TRACKS: Dictionary[StringName, Dictionary] = {
+	&"trebol":
+	{
+		&"setup": "trebol/intro",
+		&"match": "trebol/positive",
+		&"negative": "trebol/negative",
+		&"special": "trebol/domino"
+	},
 	&"brisca":
 	{&"setup": "brisca/intro", &"match": "brisca/match", &"special": "brisca/last_cards"},
 	&"escoba": {&"setup": "escoba/intro", &"match": "escoba/match", &"special": "escoba/final"},

@@ -64,7 +64,7 @@ func _row(seat: int, score: Dictionary) -> OxListRow:
 	var parts: Array[String] = []
 	var breakdown: Dictionary = score["breakdown"][seat]
 	for part: String in breakdown:
-		if breakdown[part] > 0:
+		if breakdown[part] != 0:
 			parts.append("%s %d" % [tr("PART_%s" % part.to_upper()), breakdown[part]])
 	if score["tiebreak"]:
 		parts.append("%s %d" % [tr("PART_MONOS"), score["monos"][seat]])

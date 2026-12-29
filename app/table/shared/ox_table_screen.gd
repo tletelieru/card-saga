@@ -1,7 +1,7 @@
 class_name OxTableScreen
 extends OxScreen
 
-const SIDE_WIDTH := 290.0
+const SIDE_WIDTH := 310.0
 const ACTIONS_WIDTH := 460.0
 const STATUS_LINES := 2
 const RECENT := 4
@@ -352,7 +352,7 @@ func _drain() -> void:
 			_close_round()
 		elif next.get("round", 1) != view.get("round", 1):
 			await _start_round(next)
-		else:
+		elif not view.get("round_over", false):
 			await _play_change(view, next)
 		if not Session.is_active():
 			return

@@ -258,7 +258,7 @@ func _fastest_reaction() -> Dictionary:
 		if actions.is_empty():
 			continue
 		var bot := _module.create_bot(seats[seat].level)
-		var claim := bot.react(_module.view_for(_state, seat), actions, _bot_rng.below(Rng.MASK))
+		var claim := bot.react(_bot_view(seat), actions, _bot_rng.below(Rng.MASK))
 		if claim.is_empty():
 			continue
 		if fastest.is_empty() or claim["delay_ms"] < fastest["delay_ms"]:
@@ -276,12 +276,22 @@ func _begin_bot(now_ms: int) -> void:
 		_bot_since = now_ms
 		_runner.start(
 			_module.create_bot(level),
-			_module.view_for(_state, seat),
+			_bot_view(seat),
 			_module.legal_actions(_state, seat),
 			_bot_rng.below(Rng.MASK),
 			BUDGETS_MS[level]
 		)
 		return
+
+
+func _bot_view(seat: int) -> Dictionary:
+	var view := _module.view_for(_state, seat)
+	var people := PackedInt32Array()
+	for other in seats.size():
+		if not seats[other].is_bot:
+			people.append(other)
+	view["people"] = people
+	return view
 
 
 func _stop_bot() -> void:

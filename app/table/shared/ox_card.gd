@@ -12,8 +12,12 @@ const DIMMED := 0.45
 const RANKS: Dictionary[int, String] = {
 	1: "RANK_ACE", 10: "RANK_JACK", 11: "RANK_KNIGHT", 12: "RANK_KING"
 }
-const SUITS: Array[String] = ["SUIT_OROS", "SUIT_COPAS", "SUIT_ESPADAS", "SUIT_BASTOS"]
-const SHAPES: Array[StringName] = [&"oros", &"copas", &"espadas", &"bastos"]
+const LETTERS: Dictionary[int, String] = {1: "A", 11: "J", 12: "Q", 13: "K"}
+const SPANISH: Array[StringName] = [&"oros", &"copas", &"espadas", &"bastos"]
+const FRENCH: Array[StringName] = [&"clubs", &"diamonds", &"hearts", &"spades"]
+const FRENCH_GAMES: Array[StringName] = [&"trebol", &"carioca", &"tele"]
+
+static var french := false
 
 var card := 0:
 	set(value):
@@ -60,16 +64,36 @@ static func back(card_size: Vector2 = NORMAL) -> OxCard:
 	return node
 
 
+static func use_deck_of(game: StringName) -> void:
+	french = game in FRENCH_GAMES
+
+
+static func suit_key(suit: int) -> String:
+	return "SUIT_%s" % String(shape_of(suit)).to_upper()
+
+
+static func shape_of(suit: int) -> StringName:
+	return FRENCH[suit] if french else SPANISH[suit]
+
+
+static func color_of(suit: int) -> Color:
+	return Tokens.FRENCH_SUITS[suit] if french else Tokens.SPANISH_SUITS[suit]
+
+
+static func label_of(rank: int) -> String:
+	return LETTERS.get(rank, str(rank)) if french else str(rank)
+
+
 static func describe(card_code: int) -> String:
 	var rank := CardCode.rank(card_code)
-	var name_key: String = RANKS.get(rank, str(rank))
+	var name_key: String = LETTERS.get(rank, str(rank)) if french else RANKS.get(rank, str(rank))
 	return (
 		TranslationServer
 		. translate("CARD_NAME")
 		. format(
 			{
 				"rank": TranslationServer.translate(name_key),
-				"suit": TranslationServer.translate(SUITS[CardCode.suit(card_code)]),
+				"suit": TranslationServer.translate(suit_key(CardCode.suit(card_code))),
 			}
 		)
 	)
@@ -144,17 +168,17 @@ func _edge_color() -> Color:
 
 func _draw_face(pixel: float) -> void:
 	var suit := CardCode.suit(card)
-	var color := Tokens.SPANISH_SUITS[suit]
+	var color := color_of(suit)
 	var font := get_theme_default_font()
 	var text_size := roundi(size.x * 0.46)
 	var corner := Vector2(pixel * 2.0 + 1.0, pixel * 1.5 + font.get_ascent(text_size) * 0.92)
 	draw_string(
-		font, corner, str(CardCode.rank(card)), HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, color
+		font, corner, label_of(CardCode.rank(card)), HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, color
 	)
 	var side := floorf(size.x * 0.5)
 	var middle := Vector2(size.x / 2.0, size.y * 0.62)
 	OxIcon.draw_shape(
-		self, SHAPES[suit], Rect2(middle - Vector2.ONE * side / 2.0, Vector2.ONE * side), color
+		self, shape_of(suit), Rect2(middle - Vector2.ONE * side / 2.0, Vector2.ONE * side), color
 	)
 
 

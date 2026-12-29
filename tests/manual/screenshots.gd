@@ -41,6 +41,16 @@ const SHOTS: Array[Array] = [
 	[&"setup", PHONE, {&"game": &"escoba"}, 0],
 	[&"home", PHONE, {&"pick": true}, 0],
 	[&"lobby", PHONE, {&"game": &"escoba"}, 0],
+	[&"trebol_table", PHONE, {}, 9],
+	[&"trebol_table", PHONE, {&"theme": 2, &"until": 6}, 20],
+	[&"trebol_table", SMALL, {&"text_size": 2, &"until": 6, &"players": 3}, 24],
+	[&"trebol_table", SMALL, {&"text_size": 2, &"players": 3}, 5],
+	[&"trebol_table", WIDE, {&"until": 6}, 30],
+	[&"trebol_table", PHONE, {&"round_over": true}, 999],
+	[&"trebol_table", PHONE, {&"open_scores": true, &"until": 3}, 9],
+	[&"result", PHONE, {&"game": &"trebol"}, 9999],
+	[&"rules", PHONE, {&"game": &"trebol", &"tab": 2}, 0],
+	[&"home", PHONE, {&"pick": true}, 0],
 ]
 
 var _action_id := 0
@@ -164,6 +174,7 @@ func _play(session: Node, game: StringName, extra: Dictionary, moves: int) -> vo
 	host.set(&"bot_delay_ms", 0)
 	host.set(&"reaction_scale", 0.0)
 	var done := 0
+	var from := 0
 	for step in 20000:
 		var view: Dictionary = session.call(&"view")
 		if view["over"] or (extra.has(&"round_over") and view["round_over"]):
@@ -172,7 +183,9 @@ func _play(session: Node, game: StringName, extra: Dictionary, moves: int) -> vo
 			session.call(&"submit", {"type": &"next"})
 			continue
 		var legal: Array[Dictionary] = view["legal"]
-		if done >= moves and not legal.is_empty():
+		if view.get("round", 1) < extra.get(&"until", 1):
+			from = host.get(&"seq")
+		if done - from >= moves and not legal.is_empty():
 			return
 		if legal.is_empty():
 			host.call(&"advance", step)

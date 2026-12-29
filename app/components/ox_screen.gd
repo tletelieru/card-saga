@@ -32,6 +32,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	OxCard.use_deck_of(game)
 	Settings.changed.connect(_apply_theme)
 	resized.connect(_layout)
 	_apply_theme()
