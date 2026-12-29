@@ -84,7 +84,7 @@ func _show_link() -> void:
 	if not Lobby.is_active():
 		return
 	var link := Lobby.link()
-	_code.text = " ".join(link.code.split(""))
+	_code.shrink_to_fit(" ".join(link.code.split("")))
 	if link.is_online():
 		_address.text = tr("SHARE_HINT")
 	else:

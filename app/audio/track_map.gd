@@ -13,6 +13,7 @@ const TRACKS: Dictionary[StringName, Dictionary] = {
 	&"brisca":
 	{&"setup": "brisca/intro", &"match": "brisca/match", &"special": "brisca/last_cards"},
 	&"escoba": {&"setup": "escoba/intro", &"match": "escoba/match", &"special": "escoba/final"},
+	&"tele": {&"setup": "tele/intro", &"match": "tele/table", &"special": "tele/tense"},
 }
 
 

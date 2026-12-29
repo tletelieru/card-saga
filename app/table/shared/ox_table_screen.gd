@@ -128,6 +128,10 @@ func _won_round() -> bool:
 	return false
 
 
+func _shows_last_round() -> bool:
+	return false
+
+
 func _clear_area() -> void:
 	pass
 
@@ -364,7 +368,10 @@ func _drain() -> void:
 		await OxMotion.pause(self, RESULT_WAIT)
 		if not Session.is_active():
 			return
-		Router.reset(&"result")
+		if _shows_last_round():
+			_show_last_round()
+		else:
+			Router.reset(&"result")
 	elif view.get("round_over", false):
 		_show_round()
 	elif my_turn():
@@ -391,13 +398,19 @@ func _show_round() -> void:
 	if is_instance_valid(_round_dialog):
 		return
 	OxSfx.play(&"win" if _won_round() else &"lose")
-	var next := OxButton.create("NEXT_ROUND", Callable(), OxButton.Kind.PRIMARY)
+	_open_round("NEXT_ROUND", func() -> void: Session.submit({"type": MatchHost.NEXT}))
+
+
+func _show_last_round() -> void:
+	_open_round("SEE_RESULT", func() -> void: Router.reset(&"result"))
+
+
+func _open_round(key: String, continued: Callable) -> void:
+	var next := OxButton.create(key, Callable(), OxButton.Kind.PRIMARY)
 	next.name = "next"
 	_round_dialog = OxDialog.with_content(_round_title(), _round_content(), [next])
 	_round_dialog.locked = true
-	_round_dialog.action.connect(
-		func(_id: StringName) -> void: Session.submit({"type": MatchHost.NEXT})
-	)
+	_round_dialog.action.connect(func(_id: StringName) -> void: continued.call())
 	add_child(_round_dialog)
 
 

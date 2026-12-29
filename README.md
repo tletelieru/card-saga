@@ -4,9 +4,9 @@ Six card games in one app: 7 de Trébol, Brisca, Carioca, Escoba, Tele and ONE. 
 people nearby without internet, or online in private rooms.
 
 In development. The app opens with its home and settings; the games arrive one by one. 7 de Trébol,
-Brisca and Escoba are in, checked move by move against their web versions:
-[7 de Trébol](https://github.com/tletelieru/7-de-trebol), [Brisca](https://github.com/tletelieru/brisca) and
-[Escoba](https://github.com/tletelieru/escoba).
+Brisca, Escoba and Tele are in, checked move by move against their web versions:
+[7 de Trébol](https://github.com/tletelieru/7-de-trebol), [Brisca](https://github.com/tletelieru/brisca),
+[Escoba](https://github.com/tletelieru/escoba) and [Tele](https://github.com/tletelieru/tele).
 
 ## Run it
 
@@ -26,6 +26,7 @@ node tools/web.mjs            # http://localhost:5195/card-saga/
 | `node tools/fixtures/brisca.mts ../brisca` | Rebuilds the reference matches from the web version |
 | `node tools/fixtures/escoba.mts ../escoba` | The same for Escoba |
 | `node tools/fixtures/trebol.mts ../7-de-trebol` | The same for 7 de Trébol |
+| `node tools/fixtures/tele.mts ../tele` | The same for Tele |
 
 ## How it works
 

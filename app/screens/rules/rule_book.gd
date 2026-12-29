@@ -121,8 +121,52 @@ const TREBOL: Array[Dictionary] = [
 		]
 	},
 ]
+const TELE: Array[Dictionary] = [
+	{
+		"tab": "RULES_BASE",
+		"rules":
+		[
+			["RULE_TELE_DECK", ""],
+			["RULE_TELE_TRUMP", "3P"],
+			["RULE_TELE_MIRROR", "3P 3P"],
+			["RULE_TELE_WILDS", "4P 4P 4T 4T"],
+			["RULE_TELE_DEALER", ""],
+		]
+	},
+	{
+		"tab": "RULES_SETS",
+		"rules":
+		[
+			["RULE_TELE_TRIOS", "7H 7H 7T"],
+			["RULE_TELE_RUNS", "QH KH AH 2H 3H"],
+			["RULE_TELE_FILL", "9T 4P JT"],
+		]
+	},
+	{
+		"tab": "RULES_TURN",
+		"rules":
+		[
+			["RULE_TELE_DRAW", ""],
+			["RULE_TELE_FIRST", ""],
+			["RULE_TELE_OUT", ""],
+			["RULE_TELE_LEAVE", "3P 3P"],
+			["RULE_TELE_RESHUFFLE", ""],
+		]
+	},
+	{
+		"tab": "RULES_POINTS",
+		"rules":
+		[
+			["RULE_TELE_POINTS_OUT", ""],
+			["RULE_TELE_POINTS_CARDS", "3P 4T 4P"],
+			["RULE_TELE_POINTS_SETS", "4D 5D 6D 7D 8D 9D =+2"],
+			["RULE_TELE_GOAL", ""],
+			["RULE_TELE_TIE", ""],
+		]
+	},
+]
 const BOOKS: Dictionary[StringName, Array] = {
-	&"brisca": BRISCA, &"escoba": ESCOBA, &"trebol": TREBOL
+	&"brisca": BRISCA, &"escoba": ESCOBA, &"trebol": TREBOL, &"tele": TELE
 }
 const WORDS: Dictionary[String, String] = {">": "RULE_THEN", "=": "RULE_WINS", "|": "RULE_OR"}
 const SUITS := "oceb"

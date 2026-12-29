@@ -32,3 +32,22 @@ static func indexes_of(cards: PackedInt32Array) -> PackedInt32Array:
 	for card in cards:
 		indexes.append(index_of(card))
 	return indexes
+
+
+static func double_deck() -> PackedInt32Array:
+	var cards := PackedInt32Array()
+	for copy in 2:
+		for suit in SUITS:
+			for rank in range(1, PER_SUIT + 1):
+				cards.append(CardCode.make(suit, rank, copy))
+	return cards
+
+
+static func is_red(card: int) -> bool:
+	var suit := CardCode.suit(card)
+	return suit == Suit.DIAMONDS or suit == Suit.HEARTS
+
+
+static func cyclic_gap(first: int, second: int) -> int:
+	var gap := absi(CardCode.rank(first) - CardCode.rank(second))
+	return mini(gap, PER_SUIT - gap)

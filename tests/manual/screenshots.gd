@@ -51,6 +51,14 @@ const SHOTS: Array[Array] = [
 	[&"result", PHONE, {&"game": &"trebol"}, 9999],
 	[&"rules", PHONE, {&"game": &"trebol", &"tab": 2}, 0],
 	[&"home", PHONE, {&"pick": true}, 0],
+	[&"tele_table", PHONE, {}, 17],
+	[&"tele_table", PHONE, {&"theme": 2, &"players": 6}, 32],
+	[&"tele_table", SMALL, {&"text_size": 2, &"players": 5}, 41],
+	[&"tele_table", WIDE, {&"players": 6}, 40],
+	[&"tele_table", PHONE, {&"round_over": true, &"bots": true}, 9999],
+	[&"tele_table", PHONE, {&"open_scores": true, &"until": 3, &"bots": true}, 9],
+	[&"result", PHONE, {&"game": &"tele", &"bots": true}, 9999],
+	[&"rules", PHONE, {&"game": &"tele", &"tab": 1}, 0],
 ]
 
 var _action_id := 0
@@ -191,5 +199,8 @@ func _play(session: Node, game: StringName, extra: Dictionary, moves: int) -> vo
 			host.call(&"advance", step)
 			OS.delay_usec(100)
 			continue
-		session.call(&"submit", legal[-1])
+		var action := legal[-1]
+		if extra.has(&"bots"):
+			action = GameRegistry.module(game).create_bot(&"easy").choose(view, legal, step, 0)
+		session.call(&"submit", action)
 		done = host.get(&"seq")

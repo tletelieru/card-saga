@@ -362,3 +362,49 @@ AIM_NADA,Evita todo,Avoid everything
 AIM_DOMINO,Quédate sin cartas,Run out of cards
 RULES_TREBOL,Reglas de 7 de Trébol,7 of Clubs rules
 RULES_GAMES,Juegos,Games
+SETUP_TELE,Junta tríos y escalas con 12 cartas y bájate. Gana quien llega primero a 25 puntos.,Make trios and runs with 12 cards and go out. First to 25 points wins.
+HINTS_TELE,Solo en fácil: avisa cuando ya puedes bajarte,Easy only: tells you when you can go out
+RULES_TELE,Reglas de Tele,Tele rules
+RULES_SETS,Juegos,Sets
+RULES_TURN,Turno,Turn
+GO_OUT,Bajarse,Go out
+DISCARD,Botar,Discard
+DECK_LEFT,Mazo {number},Deck {number}
+DISCARDS,Botadas,Discards
+TRUMP_PILE,Triunfo,Trump
+MIRROR_PILE,Espejo,Mirror
+TRUMP_IS,Triunfo: {card},Trump: {card}
+WILD_RED,Comodín: {rank} rojo,Wild: red {rank}
+WILD_BLACK,Comodín: {rank} negro,Wild: black {rank}
+DRAW_FIRST,Saca del mazo o toma el triunfo.,Draw from the deck or take the trump.
+DRAW_ANY,Saca del mazo o toma la botada.,Draw from the deck or take the discard.
+DRAW_AGAIN,Tócala otra vez para sacarla.,Tap it again to take it.
+DISCARD_ONE,"Bota una carta, o elige con cuál tapar y toca Bajarse.","Discard a card, or pick the one to cover with and tap Go out."
+CARD_CHOSEN,Tócala otra vez para botarla.,Tap it again to discard it.
+CAN_GO_OUT,Ya puedes bajarte.,You can go out now.
+MUST_DRAW,Primero saca una carta.,Draw a card first.
+ALREADY_DREW,Ya sacaste. Ahora bota una carta.,You already drew. Now discard a card.
+NO_DISCARDS,Todavía no hay botadas.,There are no discards yet.
+TRUMP_LATE,El triunfo solo se toma en el primer turno de la ronda.,The trump can only be taken on the first turn of the round.
+MIRROR_LATE,El espejo era solo para la persona siguiente.,The mirror was only for the next player.
+NOT_SETS,"Si tapas con esa, las otras 12 no forman juegos.","If you cover with that one, the other 12 do not form sets."
+CALL_OUT,¡{name} se bajó!,{name} went out!
+CALL_OUT_YOU,¡Te bajaste!,You went out!
+CALL_RESHUFFLE,Se revuelven las botadas,The discards are shuffled
+OUT_WITH,{name} se bajó y tapó con {card}.,{name} went out and covered with {card}.
+OUT_WITH_YOU,Te bajaste y tapaste con {card}.,You went out and covered with {card}.
+MOVE_DRAW_DECK,{name} sacó del mazo,{name} drew from the deck
+MOVE_DRAW_DECK_YOU,Sacaste del mazo,You drew from the deck
+MOVE_DRAW_CARD,{name} tomó {card},{name} took {card}
+MOVE_DRAW_CARD_YOU,Tomaste {card},You took {card}
+MOVE_DISCARD,{name} botó {card},{name} discarded {card}
+MOVE_DISCARD_YOU,Botaste {card},You discarded {card}
+ROUND_NUMBER,Ronda,Round
+ROUND_FINISHED,Fin de la ronda {round},Round {round} is over
+SEE_RESULT,Ver resultado,See result
+GOAL_NOTE,Gana quien llega primero a {points}.,First to {points} wins.
+TIE_OUT,Empate en puntos: gana quien se bajó.,Tied on points: whoever went out wins.
+PART_OUT,Bajarse,Going out
+PART_SETS,Juegos largos,Long sets
+PART_MIRROR,Espejo,Mirror
+PART_WILDS,Comodines,Wilds

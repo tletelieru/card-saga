@@ -59,3 +59,21 @@ RULE_TREBOL_GAME_6,"6. Dominó. Cada pinta parte con su 7, baja hasta el As y su
 RULE_TREBOL_ACE_OF_DIAMONDS,"Con 3 jugadores, en el dominó el As de caro va después del 3.","With 3 players, in dominoes the Ace of diamonds goes after the 3."
 RULE_TREBOL_PASS,"Solo se puede pasar si no hay jugada.","You can only pass when you have no move."
 RULE_TREBOL_DOMINO_END,"El dominó termina cuando alguien se queda sin cartas: +300 para esa persona y −10 por carta para los demás.","Dominoes ends when someone runs out of cards: +300 for them and −10 per card for the rest."
+RULE_TELE_DECK,"Dos naipes ingleses, 104 cartas. De 2 a 6 jugadores, con 12 cartas cada uno.","Two standard decks, 104 cards. 2 to 6 players with 12 cards each."
+RULE_TELE_TRUMP,Se revuelve y se corta. La primera carta va al fondo y la segunda es el triunfo.,Shuffle and cut. The first card goes to the bottom and the second is the trump.
+RULE_TELE_MIRROR,El espejo es la otra carta idéntica al triunfo.,The mirror is the other card identical to the trump.
+RULE_TELE_WILDS,"Los comodines son las 4 cartas del número siguiente y del color del triunfo. Si el triunfo es una K, son los ases.","The wilds are the 4 cards of the next number in the trump's color. If the trump is a King, they are the aces."
+RULE_TELE_DEALER,El primer repartidor sale al azar. Después reparte el de la derecha. Parte quien está a la derecha del que repartió.,The first dealer is random. Then the player to the right deals. The player to the right of the dealer starts.
+RULE_TELE_TRIOS,"Trío: 3 o más cartas del mismo número, de cualquier pinta.","Trio: 3 or more cards of the same number, in any suit."
+RULE_TELE_RUNS,"Escala: 3 o más cartas seguidas de la misma pinta. El As va entre la K y el 2, así que la escala puede dar la vuelta.","Run: 3 or more cards in a row of the same suit. The Ace goes between the King and the 2, so a run can wrap around."
+RULE_TELE_FILL,Los comodines reemplazan cualquier carta. En este ejemplo el triunfo es el 3 de pica.,Wilds replace any card. In this example the trump is the 3 of spades.
+RULE_TELE_DRAW,En tu turno sacas la última carta botada o la de arriba del mazo. Después botas una.,"On your turn, take the last discard or the top of the deck. Then discard one."
+RULE_TELE_FIRST,"En el primer turno de la ronda, quien parte puede tomar el triunfo.","On the first turn of the round, the starting player may take the trump."
+RULE_TELE_OUT,"Con 13 cartas, si 12 forman juegos, te bajas y tapas con la que sobra. Ahí termina la ronda.","With 13 cards, if 12 form sets, you go out and cover with the one left. That ends the round."
+RULE_TELE_LEAVE,Quien bota el espejo lo deja sobre el triunfo. Solo la persona siguiente puede tomarlo.,Whoever discards the mirror leaves it on the trump. Only the next player can take it.
+RULE_TELE_RESHUFFLE,"Si se acaba el mazo, se revuelven las botadas.","If the deck runs out, the discards are shuffled."
+RULE_TELE_POINTS_OUT,Bajarse vale 3 puntos.,Going out is worth 3 points.
+RULE_TELE_POINTS_CARDS,Todos suman lo que tienen: 1 por el espejo y 1 por cada comodín. El triunfo solo no suma.,Everyone scores what they hold: 1 for the mirror and 1 for each wild. The trump alone scores nothing.
+RULE_TELE_POINTS_SETS,Un trío o escala de 5 o más suma 1 por cada carta después de la cuarta.,A trio or run of 5 or more scores 1 for each card after the fourth.
+RULE_TELE_GOAL,"Gana quien llega primero a 25. Si varios lo pasan, gana el total más alto.","First to 25 wins. If several pass it, the highest total wins."
+RULE_TELE_TIE,"Si empatan, gana quien se bajó. Si esa persona no está en el empate, se juega otra ronda.","On a tie, whoever went out wins. If that person is not tied, another round is played."

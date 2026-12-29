@@ -182,6 +182,21 @@ func _draw_face(pixel: float) -> void:
 	)
 
 
+static func draw_slot(canvas: Control, area: Rect2) -> void:
+	var slot := area.grow(-1.5)
+	var color := canvas.get_theme_color(&"mute", ThemeBuilder.TYPE)
+	var corners: Array[Vector2] = [
+		slot.position,
+		Vector2(slot.end.x, slot.position.y),
+		slot.end,
+		Vector2(slot.position.x, slot.end.y)
+	]
+	for index in 4:
+		var next := corners[(index + 1) % 4]
+		var toward := (next - corners[index]).normalized() * 6.0
+		canvas.draw_dashed_line(corners[index] + toward, next - toward, color, 3.0, 6.0)
+
+
 static func draw_stripes(canvas: CanvasItem, area: Rect2, accent: Color) -> void:
 	var cell := 2.0
 	var columns := floori(area.size.x / cell)

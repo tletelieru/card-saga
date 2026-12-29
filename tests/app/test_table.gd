@@ -1,42 +1,5 @@
 class_name TestTable
-extends GdUnitTestSuite
-
-const TABLE := "res://app/table/games/%s_table.tscn"
-const PHONE := Vector2i(390, 844)
-
-var _before: Dictionary
-var _host: SubViewport
-
-
-func before() -> void:
-	_before = (Settings.get(&"_values") as Dictionary).duplicate()
-	SavedMatch.path = "user://test_table_match.save"
-	HistoryStore.path = "user://test_table_history.json"
-
-
-func after() -> void:
-	Session.leave()
-	SavedMatch.clear()
-	if FileAccess.file_exists(HistoryStore.path):
-		DirAccess.remove_absolute(HistoryStore.path)
-	SavedMatch.path = "user://match.save"
-	HistoryStore.path = "user://history.json"
-	Settings.set(&"_values", _before)
-	Settings.call(&"_apply")
-
-
-func before_test() -> void:
-	var values: Dictionary = Settings.get(&"_values")
-	values.merge(
-		{&"reduced_motion": true, &"music": false, &"effects": false, &"player_name": "Nico"}, true
-	)
-	Settings.call(&"_apply")
-
-
-func after_test() -> void:
-	if is_instance_valid(_host):
-		_host.queue_free()
-	Session.leave()
+extends TableSuite
 
 
 func test_the_zones_do_not_move_between_turns() -> void:
@@ -45,6 +8,8 @@ func test_the_zones_do_not_move_between_turns() -> void:
 			var table := await _open(players, false, game)
 			var start := _zones(table)
 			for turn in 6:
+				if not await _until_my_turn_or_round_end(table):
+					break
 				await _play_first_legal(table)
 				assert_array(_zones(table)).is_equal(start)
 			_host.queue_free()
@@ -204,7 +169,7 @@ func test_escoba_takes_the_chosen_cards() -> void:
 func test_a_new_hand_waits_for_the_person() -> void:
 	var table := await _open(2, false, &"escoba")
 	for step in 4000:
-		if Session.view()["round_over"]:
+		if Session.view().get("round_over", false):
 			break
 		if table.my_turn():
 			Session.submit(Session.view()["legal"][0] as Dictionary)
@@ -233,7 +198,7 @@ func test_dominoes_only_lets_you_pass_without_a_move() -> void:
 		if Session.view()["round"] == 6:
 			break
 		var legal := host.legal_actions(0)
-		if Session.view()["round_over"]:
+		if Session.view().get("round_over", false):
 			Session.submit({"type": MatchHost.NEXT})
 		elif not legal.is_empty():
 			Session.submit(legal[0])
@@ -274,66 +239,3 @@ func _wrong_choice(card: int) -> int:
 		if EscobaRules.value(other) + EscobaRules.value(card) != EscobaRules.TARGET:
 			return other
 	return -1
-
-
-func _open(players: int, hints: bool, game: StringName = &"brisca") -> OxTableScreen:
-	Session.start(game, players, &"easy", hints, 5)
-	Session.fresh = false
-	var host: MatchHost = Session.get(&"_host")
-	host.bot_delay_ms = 0
-	host.reaction_scale = 0.0
-	host.call(&"_open_window")
-	_host = SubViewport.new()
-	_host.size = PHONE
-	add_child(_host)
-	var table: OxTableScreen = (load(TABLE % game) as PackedScene).instantiate()
-	table.set(&"trick_hold", 0.0)
-	table.set(&"take_hold", 0.0)
-	_host.add_child(table)
-	for frame in 3:
-		await get_tree().process_frame
-	return table
-
-
-func _until_my_turn(table: OxTableScreen) -> void:
-	for frame in 3000:
-		if table.my_turn():
-			return
-		await get_tree().process_frame
-	fail("My turn never came")
-
-
-func _play_first_legal(table: OxTableScreen) -> void:
-	await _until_my_turn(table)
-	var legal: Array[Dictionary] = Session.view()["legal"]
-	Session.submit(legal[0])
-	await get_tree().process_frame
-
-
-func _dialogs(table: OxTableScreen) -> int:
-	var count := 0
-	for child in table.get_children():
-		count += int(child is OxDialog and not child.is_queued_for_deletion())
-	return count
-
-
-func _zones(table: OxTableScreen) -> Array[Rect2]:
-	var zones: Array[Rect2] = []
-	for zone: StringName in [&"header", &"_opponents", &"area", &"actions", &"_status", &"hand"]:
-		zones.append((table.get(zone) as Control).get_global_rect())
-	return zones
-
-
-func _card_node(hand: OxHand, card: int) -> OxCard:
-	for node in _cards(hand):
-		if node.card == card:
-			return node
-	return null
-
-
-func _cards(hand: OxHand) -> Array[OxCard]:
-	var found: Array[OxCard] = []
-	for child in hand.get_children():
-		if child is OxCard and not child.is_queued_for_deletion():
-			found.append(child as OxCard)
-	return found

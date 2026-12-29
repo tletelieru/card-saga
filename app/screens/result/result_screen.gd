@@ -27,6 +27,8 @@ func _build() -> void:
 	body.add_child(OxLabel.literal(_line(points[Session.my_seat]), &"OxMuted", true).centered())
 	if score["tiebreak"]:
 		body.add_child(OxLabel.create("TIEBREAK", &"OxMuted", true).centered())
+	if score.has("note"):
+		body.add_child(OxLabel.create(score["note"] as String, &"OxMuted", true).centered())
 	var order := Array(range(points.size()))
 	order.sort_custom(
 		func(a: int, b: int) -> bool:

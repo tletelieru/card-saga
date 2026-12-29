@@ -55,6 +55,22 @@ func test_nothing_overflows_in_any_size_text_font_or_language() -> void:
 	assert_array(problems).is_empty()
 
 
+func test_the_widest_table_code_fits() -> void:
+	_use({&"language": "es", &"pixel_font": false, &"text_size": Tokens.TEXT_SCALES.size() - 1})
+	var node := await _open(&"lobby", SIZES[0])
+	var code: OxLabel = node.get(&"_code")
+	code.shrink_to_fit("W W W W")
+	for frame in 3:
+		await get_tree().process_frame
+	var font := code.get_theme_font(&"font")
+	var used := font.get_string_size(
+		code.text, HORIZONTAL_ALIGNMENT_LEFT, -1, code.get_theme_font_size(&"font_size")
+	)
+	assert_float(used.x).is_less_equal(code.size.x)
+	assert_float(code.get_global_rect().end.x).is_less_equal(SIZES[0].x)
+	node.get_parent().queue_free()
+
+
 func test_text_has_enough_contrast() -> void:
 	for dark: bool in [false, true]:
 		var colors := Tokens.colors(dark)

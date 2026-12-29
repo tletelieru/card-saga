@@ -57,18 +57,7 @@ func mark_best(place: int) -> void:
 
 
 func _draw() -> void:
-	var slot := Rect2(_center(Place.BOTTOM) - OxCard.NORMAL / 2.0, OxCard.NORMAL).grow(-1.5)
-	var color := get_theme_color(&"mute", ThemeBuilder.TYPE)
-	var corners: Array[Vector2] = [
-		slot.position,
-		Vector2(slot.end.x, slot.position.y),
-		slot.end,
-		Vector2(slot.position.x, slot.end.y)
-	]
-	for index in 4:
-		var next := corners[(index + 1) % 4]
-		var toward := (next - corners[index]).normalized() * 6.0
-		draw_dashed_line(corners[index] + toward, next - toward, color, 3.0, 6.0)
+	OxCard.draw_slot(self, Rect2(_center(Place.BOTTOM) - OxCard.NORMAL / 2.0, OxCard.NORMAL))
 
 
 func _layout() -> void:

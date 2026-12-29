@@ -79,14 +79,19 @@ func test_every_full_view_is_small() -> void:
 
 func _check_view_size(module: GameModule) -> void:
 	var biggest := 0
+	var players: int = module.seat_options()[-1]
+	var bot := module.create_bot(&"easy")
 	for seed_value in 5:
-		var state := module.create_match(MatchConfig.create(module.id(), 4), seed_value)
+		var rng := Rng.new(seed_value)
+		var state := module.create_match(MatchConfig.create(module.id(), players), seed_value)
 		while not state.is_over():
 			if state.is_round_over():
 				state = module.next_round(state)
 			var seat := module.acting_seats(state)[0]
-			state = module.apply_action(state, module.legal_actions(state, seat)[-1])
-			for viewer in 4:
+			var legal := module.legal_actions(state, seat)
+			var action := bot.choose(module.view_for(state, seat), legal, rng.below(Rng.MASK), 0)
+			state = module.apply_action(state, action)
+			for viewer in players:
 				var fields := {
 					"seq": 1, "view": module.view_for(state, viewer), "left_ms": 1, "round": 1
 				}
