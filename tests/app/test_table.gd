@@ -110,6 +110,24 @@ func test_a_saved_match_opens_where_it_was() -> void:
 	assert_bool(Session.hints).is_true()
 
 
+func test_back_opens_and_then_closes_the_exit_question() -> void:
+	var table := await _open(4, false)
+	table.handle_back()
+	assert_int(_dialogs(table)).is_equal(1)
+	table.handle_back()
+	assert_int(_dialogs(table)).is_equal(0)
+
+
+func test_one_back_press_received_twice_goes_back_once() -> void:
+	var before: Array[StringName] = Router.get(&"_stack").duplicate()
+	var stack: Array[StringName] = Router.get(&"_stack")
+	stack.assign([&"home", &"settings", &"rules"])
+	Router.set(&"_last_back", Time.get_ticks_msec())
+	Router.call(&"_request_back")
+	assert_int(stack.size()).is_equal(3)
+	stack.assign(before)
+
+
 func test_a_damaged_save_is_set_aside() -> void:
 	SafeFile.write_text(SavedMatch.path, "not a match")
 	assert_dict(SavedMatch.read()).is_empty()
@@ -169,6 +187,13 @@ func _play_first_legal(table: OxTableScreen) -> void:
 	var legal: Array[Dictionary] = Session.view()["legal"]
 	Session.submit(legal[0])
 	await get_tree().process_frame
+
+
+func _dialogs(table: OxTableScreen) -> int:
+	var count := 0
+	for child in table.get_children():
+		count += int(child is OxDialog and not child.is_queued_for_deletion())
+	return count
 
 
 func _zones(table: OxTableScreen) -> Array[Rect2]:

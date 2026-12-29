@@ -111,6 +111,8 @@ func _on_refused(_reason: StringName) -> void:
 
 
 func handle_back() -> bool:
+	if super():
+		return true
 	ask_exit()
 	return true
 

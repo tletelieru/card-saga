@@ -11,7 +11,10 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"result": "res://app/screens/result/result_screen.tscn",
 }
 
+const BACK_REPEAT_MS := 250
+
 var game := &"brisca"
+var _last_back := -BACK_REPEAT_MS
 var _stack: Array[StringName] = []
 
 
@@ -63,6 +66,10 @@ func back() -> void:
 
 
 func _request_back() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_back < BACK_REPEAT_MS:
+		return
+	_last_back = now
 	var screen := get_tree().current_scene as OxScreen
 	if screen == null or not screen.handle_back():
 		back()

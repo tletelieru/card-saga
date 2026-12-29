@@ -26,6 +26,8 @@ Un solo juego de Godot 4.8 con 7 de Trébol, Brisca, Carioca, Escoba, Tele y ONE
 - Sin ayudas por defecto en los juegos. Los botones se desactivan, nunca desaparecen.
 - Sin naranjo. Fondo neutro; el color de cada juego es solo un acento.
 - No guardar `PackedArray` dentro de un `const Dictionary`: Godot 4.8 devuelve datos dañados o se cae.
+- Android entrega dos veces el botón Atrás: pasar siempre por `Router`, que descarta el repetido.
+- La música sale de `tools/music`: se editan las notas y se corre `node tools/music/render.mjs` (usa ffmpeg). No se editan los OGG.
 - `addons/gdUnit4` está fijado en el commit `264f025235efb8e77024795fb555132c32291890`. No se edita.
 
 ## Comandos

@@ -52,6 +52,10 @@ func fix_body() -> void:
 
 
 func handle_back() -> bool:
+	for child in get_children():
+		if child is OxDialog and not child.is_queued_for_deletion():
+			child.queue_free()
+			return true
 	return false
 
 
