@@ -1,0 +1,123 @@
+class_name OxTableCards
+extends Control
+
+signal chosen_changed
+
+const GAP := 8.0
+const SIZES: Array[Vector2] = [OxCard.NORMAL, Vector2(45, 64), OxCard.SMALL]
+
+var chosen := PackedInt32Array()
+var _order := PackedInt32Array()
+var _nodes: Dictionary[int, OxCard] = {}
+
+
+func _init() -> void:
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	resized.connect(_place.bind(0.0))
+
+
+func cards() -> PackedInt32Array:
+	return _order
+
+
+func set_cards(next: PackedInt32Array) -> void:
+	for card in _order:
+		if not next.has(card):
+			_nodes[card].queue_free()
+			_nodes.erase(card)
+	for card in next:
+		if not _nodes.has(card):
+			_nodes[card] = _create(card)
+			add_child(_nodes[card])
+			_nodes[card].position = (size - _nodes[card].size) / 2.0
+	_order = next.duplicate()
+	var kept := PackedInt32Array()
+	for card in chosen:
+		if _order.has(card):
+			kept.append(card)
+	choose(kept)
+	_place(OxMotion.QUICK)
+
+
+func choose(cards_to_choose: PackedInt32Array) -> void:
+	chosen = cards_to_choose
+	for card in _nodes:
+		_nodes[card].selected = chosen.has(card)
+	chosen_changed.emit()
+
+
+func add(card: int, from: Vector2) -> void:
+	var node := _create(card)
+	_order.append(card)
+	_nodes[card] = node
+	add_child(node)
+	node.position = from - global_position - node.size / 2.0
+	_place(OxMotion.NORMAL)
+	await OxMotion.pause(self, OxMotion.seconds(OxMotion.NORMAL))
+
+
+func mark(marked: PackedInt32Array) -> void:
+	for card in _nodes:
+		_nodes[card].best = marked.has(card)
+
+
+func collect(taken: PackedInt32Array, to: Vector2) -> void:
+	var leaving: Array[OxCard] = []
+	var kept := PackedInt32Array()
+	for card in _order:
+		if taken.has(card):
+			leaving.append(_nodes[card])
+			_nodes.erase(card)
+		else:
+			kept.append(card)
+	_order = kept
+	await OxCardFlight.gather(self, leaving, to)
+
+
+func _create(card: int) -> OxCard:
+	var node := OxCard.create(card, _card_size(_order.size() + 1), true)
+	node.draggable = false
+	node.pressed.connect(_on_pressed.bind(card))
+	return node
+
+
+func _on_pressed(card: int) -> void:
+	var next := chosen.duplicate()
+	if next.has(card):
+		next.remove_at(next.find(card))
+	else:
+		next.append(card)
+	choose(next)
+
+
+func _place(duration: float) -> void:
+	var card_size := _card_size(_order.size())
+	var columns := _columns(card_size)
+	var rows := ceili(float(_order.size()) / columns)
+	var height := rows * (card_size.y + GAP) - GAP
+	for index in _order.size():
+		var node := _nodes[_order[index]]
+		node.custom_minimum_size = card_size
+		node.size = card_size
+		var row := index / columns
+		var in_row := mini(columns, _order.size() - row * columns)
+		var width := in_row * (card_size.x + GAP) - GAP
+		var target := Vector2(
+			(size.x - width) / 2.0 + index % columns * (card_size.x + GAP),
+			(size.y - height) / 2.0 + row * (card_size.y + GAP)
+		)
+		OxMotion.move(node, target.round(), duration)
+
+
+func _columns(card_size: Vector2) -> int:
+	return maxi(floori((size.x + GAP) / (card_size.x + GAP)), 1)
+
+
+func _card_size(count: int) -> Vector2:
+	for card_size in SIZES:
+		var rows := ceili(float(count) / _columns(card_size))
+		if rows * (card_size.y + GAP) - GAP <= size.y:
+			return card_size
+	return SIZES[-1]

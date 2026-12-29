@@ -1,0 +1,149 @@
+class_name RuleBook
+extends RefCounted
+
+const BRISCA: Array[Dictionary] = [
+	{
+		"tab": "RULES_BASE",
+		"rules":
+		[
+			["RULE_BRISCA_DECK", "1o 1c 1e 1b"],
+			["RULE_BRISCA_SEATS", ""],
+			["RULE_BRISCA_REMOVED", "2b"],
+			["RULE_BRISCA_DEAL", ""],
+			["RULE_BRISCA_TRUMP", "7e"],
+			["RULE_BRISCA_TURNS", ""],
+		]
+	},
+	{
+		"tab": "RULES_TRICKS",
+		"rules":
+		[
+			["RULE_BRISCA_LEAD", ""],
+			["RULE_BRISCA_FOLLOW", "11o > 4o"],
+			["RULE_BRISCA_BEAT", "11o > 3o"],
+			["RULE_BRISCA_CUT", "11o > 2e"],
+			["RULE_BRISCA_OVERCUT", "11o 2e > 5e"],
+			["RULE_BRISCA_FREE", ""],
+			["RULE_BRISCA_WINNER", "1o 3o 2e = 2e"],
+			["RULE_BRISCA_ORDER", "1c 3c 12c 11c 10c 7c"],
+		]
+	},
+	{
+		"tab": "RULES_POINTS",
+		"rules":
+		[
+			["RULE_BRISCA_POINTS", "1o 3o"],
+			["RULE_BRISCA_LAST", ""],
+			["RULE_BRISCA_CANTO", "12c 11c"],
+			["RULE_BRISCA_TIE", "1b 12b 11b 10b"],
+		]
+	},
+]
+const ESCOBA: Array[Dictionary] = [
+	{
+		"tab": "RULES_BASE",
+		"rules":
+		[
+			["RULE_ESCOBA_DECK", "1o 1c 1e 1b"],
+			["RULE_ESCOBA_DEAL", "2c 6o 4b 12e"],
+			["RULE_ESCOBA_VALUES", "10e =8 11c =9 12o =10"],
+			["RULE_ESCOBA_TARGET", ""],
+		]
+	},
+	{
+		"tab": "RULES_TAKE",
+		"rules":
+		[
+			["RULE_ESCOBA_CAPTURE", "7o + 5c 3b =15"],
+			["RULE_ESCOBA_CHOOSE", "7o + 10e | 5c 3b"],
+			["RULE_ESCOBA_DROP", ""],
+			["RULE_ESCOBA_WRONG", ""],
+			["RULE_ESCOBA_ESCOBA", "5o + 12e =15"],
+			["RULE_ESCOBA_SOPLADA", "5o + 12e =15"],
+			["RULE_ESCOBA_RETRY", ""],
+			["RULE_ESCOBA_SOPLADA_POINTS", ""],
+			["RULE_ESCOBA_LEFTOVER", ""],
+		]
+	},
+	{
+		"tab": "RULES_POINTS",
+		"rules":
+		[
+			["RULE_ESCOBA_ESCOBAS", ""],
+			["RULE_ESCOBA_CARDS", "7o"],
+			["RULE_ESCOBA_PRIMERA", "7o 6c 1e 5b"],
+			["RULE_ESCOBA_PRIMERA_REAL", "7o 7c 7e 7b"],
+			["RULE_ESCOBA_REAL_HAND", "4o 5c 6b =15"],
+			["RULE_ESCOBA_REAL_TABLE", "2c 3e 4b 6o =15"],
+			["RULE_ESCOBA_REAL_OPTIONAL", ""],
+			["RULE_ESCOBA_TIES", ""],
+		]
+	},
+]
+const TREBOL: Array[Dictionary] = [
+	{
+		"tab": "RULES_BASE",
+		"rules":
+		[
+			["RULE_TREBOL_DECK", "AT AD AH AP"],
+			["RULE_TREBOL_TRICKS", "2D"],
+			["RULE_TREBOL_SIX", ""],
+			["RULE_TREBOL_DEALER", ""],
+			["RULE_TREBOL_DEAL", ""],
+			["RULE_TREBOL_LEADER", ""],
+			["RULE_TREBOL_HARD", ""],
+		]
+	},
+	{
+		"tab": "RULES_TRICKS",
+		"rules":
+		[
+			["RULE_TREBOL_FOLLOW", "8D > QD"],
+			["RULE_TREBOL_WINNER", "8D AD KD = AD"],
+			["RULE_TREBOL_NO_TRUMP", "4D AP 6D = 6D"],
+			["RULE_TREBOL_LEAD", ""],
+			["RULE_TREBOL_LAST", ""],
+		]
+	},
+	{
+		"tab": "RULES_GAMES",
+		"rules":
+		[
+			["RULE_TREBOL_GAME_1", "7T"],
+			["RULE_TREBOL_GAME_2", "2H 9H AH"],
+			["RULE_TREBOL_GAME_3", "QT QD QH QP"],
+			["RULE_TREBOL_GAME_4", ""],
+			["RULE_TREBOL_GAME_5", ""],
+			["RULE_TREBOL_GAME_6", "6T 7T 8T"],
+			["RULE_TREBOL_ACE_OF_DIAMONDS", "AD 3D"],
+			["RULE_TREBOL_PASS", ""],
+			["RULE_TREBOL_DOMINO_END", ""],
+		]
+	},
+]
+const BOOKS: Dictionary[StringName, Array] = {
+	&"brisca": BRISCA, &"escoba": ESCOBA, &"trebol": TREBOL
+}
+const WORDS: Dictionary[String, String] = {">": "RULE_THEN", "=": "RULE_WINS", "|": "RULE_OR"}
+const SUITS := "oceb"
+const FRENCH_SUITS := "TDHP"
+const LETTERS := {"A": 1, "J": 11, "Q": 12, "K": 13}
+
+
+static func sections(game: StringName) -> Array:
+	return BOOKS[game]
+
+
+static func is_card(code: String) -> bool:
+	var rank := code.left(-1)
+	if code.right(1) in FRENCH_SUITS:
+		return rank.is_valid_int() or LETTERS.has(rank)
+	return code.right(1) in SUITS and rank.is_valid_int()
+
+
+static func parse(code: String) -> int:
+	var rank := code.left(-1)
+	if code.right(1) in FRENCH_SUITS:
+		var number: int = LETTERS.get(rank, int(rank))
+		return CardCode.make(FRENCH_SUITS.find(code.right(1)), number)
+	return CardCode.make(SUITS.find(code.right(1)), int(rank))
