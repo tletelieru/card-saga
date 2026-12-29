@@ -3,6 +3,7 @@ extends Control
 
 @export var game: StringName = GamePalettes.HUB
 
+var full_width := false
 var body := VBoxContainer.new()
 var footer := VBoxContainer.new()
 var _background := Panel.new()
@@ -42,6 +43,18 @@ func is_wide() -> bool:
 	return size.x >= Tokens.WIDE_FROM
 
 
+func fix_body() -> void:
+	_scroll.remove_child(body)
+	_column.remove_child(_scroll)
+	_scroll.queue_free()
+	_column.add_child(body)
+	_column.move_child(body, 0)
+
+
+func handle_back() -> bool:
+	return false
+
+
 func set_top_bar(bar: OxTopBar) -> void:
 	bar.back_pressed.connect(Router.back)
 	_column.add_child(bar)
@@ -63,6 +76,8 @@ func _apply_theme() -> void:
 func _layout() -> void:
 	var safe := _safe_insets()
 	var column := float(Tokens.WIDE_COLUMN if is_wide() else Tokens.PHONE_COLUMN)
+	if full_width:
+		column = size.x
 	var side := maxf(Tokens.PAGE_MARGIN, (size.x - column) / 2.0)
 	_margin.add_theme_constant_override(&"margin_left", roundi(maxf(side, safe.position.x)))
 	_margin.add_theme_constant_override(&"margin_right", roundi(maxf(side, safe.size.x)))

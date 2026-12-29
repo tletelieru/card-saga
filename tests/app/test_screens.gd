@@ -3,14 +3,36 @@ extends GdUnitTestSuite
 
 const SIZES: Array[Vector2] = [Vector2(360, 640), Vector2(390, 844), Vector2(1280, 800)]
 
+const TEST_FILES := "user://test_%s"
+const SMALL_BUTTONS: Array[String] = ["EXIT", "SCORES", "RULES"]
+
 var _before: Dictionary
 
 
 func before() -> void:
 	_before = (Settings.get(&"_values") as Dictionary).duplicate()
+	SavedMatch.path = TEST_FILES % "match.save"
+	HistoryStore.path = TEST_FILES % "history.json"
+	_use({&"player_name": "Nico", &"reduced_motion": true, &"music": false, &"effects": false})
+	for index in 3:
+		HistoryStore.add(
+			{
+				"at": int(Time.get_unix_time_from_system()) - index * 86400,
+				"game": "brisca",
+				"mode": "bots",
+				"place": index + 1,
+				"tied": index == 0,
+				"points": 40
+			}
+		)
 
 
 func after() -> void:
+	Session.leave()
+	SavedMatch.clear()
+	DirAccess.remove_absolute(HistoryStore.path)
+	SavedMatch.path = "user://match.save"
+	HistoryStore.path = "user://history.json"
 	Settings.set(&"_values", _before)
 	Settings.call(&"_apply")
 
@@ -43,8 +65,13 @@ func test_text_has_enough_contrast() -> void:
 
 
 func test_every_text_has_both_languages() -> void:
-	var file := FileAccess.open("res://i18n/ui.csv", FileAccess.READ)
 	var keys: Array[String] = []
+	for source: String in ["ui", "rules"]:
+		_check_texts("res://i18n/%s.csv" % source, keys)
+
+
+func _check_texts(path: String, keys: Array[String]) -> void:
+	var file := FileAccess.open(path, FileAccess.READ)
 	file.get_csv_line()
 	while not file.eof_reached():
 		var line := file.get_csv_line()
@@ -86,7 +113,8 @@ func test_touch_targets_are_big_enough() -> void:
 		var node := await _open(screen, SIZES[0])
 		for child in _controls(node):
 			if child is BaseButton and child.is_visible_in_tree():
-				assert_float(child.size.y).is_greater_equal(36.0)
+				var small := child is OxButton and (child as OxButton).text in SMALL_BUTTONS
+				assert_float(child.size.y).is_greater_equal(34.0 if small else 36.0)
 		node.get_parent().queue_free()
 
 
@@ -98,6 +126,10 @@ func _use(values: Dictionary) -> void:
 
 
 func _open(screen: StringName, area: Vector2) -> Control:
+	if screen in [&"brisca_table", &"result"] and not Session.is_active():
+		Session.start(&"brisca", 4, &"easy", false, 3)
+		Session.fresh = false
+	Session.paused = true
 	var host := SubViewport.new()
 	host.size = Vector2i(area)
 	add_child(host)

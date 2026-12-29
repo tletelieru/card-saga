@@ -93,6 +93,12 @@ static func _labels(theme: Theme, colors: Dictionary[StringName, Color], base: f
 		theme.set_color(&"font_color", variation, colors[tones[variation]])
 	theme.set_type_variation(&"OxTitle", &"Label")
 	theme.set_font_size(&"font_size", &"OxTitle", roundi(base * 1.35))
+	theme.set_type_variation(&"OxGoldTitle", &"Label")
+	theme.set_font_size(&"font_size", &"OxGoldTitle", roundi(base * 1.35))
+	theme.set_color(&"font_color", &"OxGoldTitle", colors[&"gold"])
+	theme.set_type_variation(&"OxCall", &"Label")
+	theme.set_font_size(&"font_size", &"OxCall", roundi(base * 1.35))
+	theme.set_color(&"font_color", &"OxCall", colors[&"on_accent"])
 	theme.set_type_variation(&"OxHuge", &"Label")
 	theme.set_font_size(&"font_size", &"OxHuge", roundi(base * 2.0))
 
@@ -104,6 +110,8 @@ static func _buttons(theme: Theme, colors: Dictionary[StringName, Color], base: 
 	_variant(theme, &"OxTile", colors[&"surface"], colors[&"ink"], colors)
 	theme.set_type_variation(&"OxSmall", &"Button")
 	theme.set_font_size(&"font_size", &"OxSmall", roundi(base * 0.9))
+	_variant(theme, &"OxAction", colors[&"raised"], colors[&"ink"], colors, 5)
+	theme.set_font_size(&"font_size", &"OxAction", roundi(base * 0.95))
 	theme.set_type_variation(&"OxSegment", &"Button")
 	var off := pixel_box(Color.TRANSPARENT, 4, 6)
 	var on := pixel_box(colors[&"accent"], 4, 6)
@@ -124,19 +132,25 @@ static func _variant(
 	variation: StringName,
 	fill: Color,
 	text: Color,
-	colors: Dictionary[StringName, Color]
+	colors: Dictionary[StringName, Color],
+	side: int = 12
 ) -> void:
 	theme.set_type_variation(variation, &"Button")
-	_button(theme, variation, fill, text, colors)
+	_button(theme, variation, fill, text, colors, side)
 
 
 static func _button(
-	theme: Theme, type: StringName, fill: Color, text: Color, colors: Dictionary[StringName, Color]
+	theme: Theme,
+	type: StringName,
+	fill: Color,
+	text: Color,
+	colors: Dictionary[StringName, Color],
+	side: int = 12
 ) -> void:
-	theme.set_stylebox(&"normal", type, pixel_box(fill, 12, 6, true))
-	theme.set_stylebox(&"hover", type, pixel_box(fill.lerp(colors[&"ink"], 0.06), 12, 6, true))
-	theme.set_stylebox(&"pressed", type, pixel_box(fill.lerp(colors[&"ink"], 0.14), 12, 8))
-	theme.set_stylebox(&"disabled", type, pixel_box(Color(fill, 0.45), 12, 6, true))
+	theme.set_stylebox(&"normal", type, pixel_box(fill, side, 6, true))
+	theme.set_stylebox(&"hover", type, pixel_box(fill.lerp(colors[&"ink"], 0.06), side, 6, true))
+	theme.set_stylebox(&"pressed", type, pixel_box(fill.lerp(colors[&"ink"], 0.14), side, 8))
+	theme.set_stylebox(&"disabled", type, pixel_box(Color(fill, 0.45), side, 6, true))
 	theme.set_stylebox(&"focus", type, _outline(colors[&"accent"]))
 	var states: Array[StringName] = [
 		&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color"
@@ -155,6 +169,10 @@ static func _panels(theme: Theme, colors: Dictionary[StringName, Color]) -> void
 	for variation: StringName in fills:
 		theme.set_type_variation(variation, &"PanelContainer")
 		theme.set_stylebox(&"panel", variation, pixel_box(fills[variation], 4, 4))
+	theme.set_type_variation(&"OxTight", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"OxTight", pixel_box(colors[&"surface"], 6, 6))
+	theme.set_type_variation(&"OxGoldBox", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"OxGoldBox", pixel_box(colors[&"gold"], 16, 8))
 	theme.set_type_variation(&"OxPage", &"Panel")
 	var page := StyleBoxFlat.new()
 	page.bg_color = colors[&"bg"]

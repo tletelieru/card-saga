@@ -43,13 +43,19 @@ func _notification(what: int) -> void:
 
 
 func _draw() -> void:
-	var grid := OxIconShapes.grid(shape)
-	var cell := minf(size.x / grid.x, size.y / grid.y)
-	var origin := (size - Vector2(grid) * cell) / 2.0
 	var color := get_theme_color(tone, ThemeBuilder.TYPE)
 	if game != &"":
 		color = GamePalettes.accent(game, Settings.is_dark())
-	for run in OxIconShapes.runs(shape):
+	draw_shape(self, shape, Rect2(Vector2.ZERO, size), color)
+
+
+static func draw_shape(
+	canvas: CanvasItem, icon_shape: StringName, area: Rect2, color: Color
+) -> void:
+	var grid := OxIconShapes.grid(icon_shape)
+	var cell := minf(area.size.x / grid.x, area.size.y / grid.y)
+	var origin := area.position + (area.size - Vector2(grid) * cell) / 2.0
+	for run in OxIconShapes.runs(icon_shape):
 		var corner := (origin + Vector2(run.position) * cell).floor()
 		var end := (origin + Vector2(run.end) * cell).floor()
-		draw_rect(Rect2(corner, end - corner), color)
+		canvas.draw_rect(Rect2(corner, end - corner), color)

@@ -69,6 +69,20 @@ static func canto(index: int, trump: int) -> int:
 	return TRUMP_CANTO if index / PER_SUIT == trump else CANTO
 
 
+static func requirement(
+	hand: PackedInt32Array, current: PackedInt32Array, trump: int
+) -> StringName:
+	if current.is_empty() or playable(hand, current, trump) == hand:
+		return &"free"
+	var lead := current[0] / PER_SUIT
+	var best := current[best_of(current, trump)]
+	var allowed := playable(hand, current, trump)
+	if allowed[0] / PER_SUIT == lead:
+		var can_beat := best / PER_SUIT == lead and beats(allowed[0], best, trump)
+		return &"beat" if can_beat else &"follow"
+	return &"overtrump" if best / PER_SUIT == trump else &"trump"
+
+
 static func playable(
 	hand: PackedInt32Array, current: PackedInt32Array, trump: int
 ) -> PackedInt32Array:

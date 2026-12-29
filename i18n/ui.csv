@@ -27,7 +27,7 @@ GAME_TELE_PLAYERS,2 a 6 jugadores,2 to 6 players
 GAME_ONE,ONE,ONE
 GAME_ONE_SUMMARY,Colores y números,Colors and numbers
 GAME_ONE_PLAYERS,2 a 6 jugadores,2 to 6 players
-GAMES_SOON,Los juegos llegan en la próxima versión.,The games arrive in the next version.
+GAMES_SOON,Los otros juegos llegan en las próximas versiones.,The other games arrive in the next versions.
 MODE_BOTS,Bots,Bots
 MODE_LOCAL,Local,Local
 MODE_ONLINE,Online,Online
@@ -51,3 +51,106 @@ SETTING_VIBRATION,Vibración,Vibration
 SETTING_COLOR_SYMBOLS,Símbolos en colores,Symbols on colors
 SETTING_COLOR_SYMBOLS_HINT,Ayuda con daltonismo,Helps with color blindness
 SETTING_REDUCED_MOTION,Menos movimiento,Less motion
+RESUME,Seguir,Resume
+RESUME_TITLE,Seguir {game},Resume {game}
+RESUME_BRISCA,"Baza {trick}, contra {bots} bots","Trick {trick}, against {bots} bots"
+PLAY,Jugar,Play
+PLAYERS,Jugadores,Players
+BOTS,Bots,Bots
+LEVEL_EASY,Fácil,Easy
+LEVEL_MEDIUM,Medio,Medium
+LEVEL_HARD,Difícil,Hard
+HINTS,Ayudas,Hints
+HINTS_HINT,"Solo en fácil: marca qué cartas puedes jugar y cuál va ganando","Easy only: marks the cards you can play and the one that is winning"
+SETUP_BRISCA,Se reparte todo el mazo. La última carta fija el triunfo.,The whole deck is dealt. The last card sets the trump suit.
+DEAL,Repartir,Deal
+REPLACE_TITLE,Tienes una partida a medias,You have an unfinished match
+REPLACE_BODY,"Si empiezas otra, esa partida se pierde.","If you start another one, that match is lost."
+START_NEW,Empezar otra,Start another
+CANCEL,Cancelar,Cancel
+BOT_NAME,Bot {number},Bot {number}
+YOU,Tú,You
+EXIT,Salir,Exit
+SCORES,Puntos,Scores
+CLOSE,Cerrar,Close
+EXIT_TITLE,¿Salir de la partida?,Leave the match?
+EXIT_BODY,Queda guardada. Puedes seguirla desde el inicio.,It stays saved. You can resume it from the home screen.
+KEEP_PLAYING,Seguir jugando,Keep playing
+YOUR_TURN,Tu turno,Your turn
+TURN_OF,Juega {name},{name} is playing
+WAIT_TURN,Espera tu turno.,Wait for your turn.
+TAP_AGAIN,Tócala otra vez para jugarla.,Tap it again to play it.
+NOT_ALLOWED,Esa jugada no se puede.,That move is not allowed.
+DEALING,Reparte {name},{name} deals
+KNOCK,Golpe,Knock
+KNOCK_CHOOSE,Primero elige el rey o el caballo.,Choose the king or the knight first.
+KNOCK_NEEDS,Para cantar necesitas el rey y el caballo de la misma pinta.,To sing you need the king and the knight of the same suit.
+MY_TRICKS,Mis bazas,My tricks
+SORT,Ordenar,Sort
+NO_TRICKS,Todavía no ganas ninguna baza.,You have not won any tricks yet.
+CANTO_CALL,{name}: ¡{points}!,{name}: {points}!
+TRUMP,Triunfo: {suit},Trump: {suit}
+TRUMP_HELD,Lo tiene {name},{name} has it
+TRUMP_MINE,Lo tienes tú,You have it
+TRUMP_PLAYED,Ya se jugó,Already played
+POINTS,{points} pts,{points} pts
+POINTS_TITLE,Puntos,Points
+PLAYER,Jugador,Player
+TRICKS,Bazas,Tricks
+TRICKS_LEFT,Bazas por jugar: {number},Tricks left: {number}
+RECENT_PLAYS,Últimas jugadas,Latest plays
+PLAYED,{name} jugó {card},{name} played {card}
+YOU_PLAYED,Jugaste {card},You played {card}
+CARD_NAME,{rank} de {suit},{rank} of {suit}
+RANK_ACE,as,ace
+RANK_JACK,sota,jack
+RANK_KNIGHT,caballo,knight
+RANK_KING,rey,king
+SUIT_OROS,oros,oros
+SUIT_COPAS,copas,copas
+SUIT_ESPADAS,espadas,espadas
+SUIT_BASTOS,bastos,bastos
+MUST_FOLLOW,Tienes {lead}: debes jugar esa pinta.,You have {lead}: you must play that suit.
+MUST_BEAT,Debes jugar {lead} más altos que los de la mesa.,You must play higher {lead} than the ones on the table.
+MUST_TRUMP,No tienes {lead}: debes jugar triunfo ({trump}).,You have no {lead}: you must play a trump ({trump}).
+MUST_OVERTRUMP,Debes jugar un triunfo más alto ({trump}).,You must play a higher trump ({trump}).
+RESULT_WON,Ganaste,You won
+RESULT_LOST,Perdiste,You lost
+RESULT_TIED,Empate,Tie
+RESULT_POINTS,{points} puntos,{points} points
+TIEBREAK,Empate en puntos: deciden los monos.,Tied on points: the monos decide.
+PART_ACES,Ases,Aces
+PART_THREES,Treses,Threes
+PART_CANTOS,Cantos,Cantos
+PART_LAST,Última baza,Last trick
+PART_MONOS,Monos,Monos
+NO_POINTS,Sin puntos,No points
+REMATCH,Revancha,Rematch
+CHANGE_SETUP,Cambiar opciones,Change options
+HOME,Inicio,Home
+ALL,Todas,All
+AGAINST_BOTS,contra bots,against bots
+TODAY,Hoy,Today
+YESTERDAY,Ayer,Yesterday
+SUNDAY,Domingo,Sunday
+MONDAY,Lunes,Monday
+TUESDAY,Martes,Tuesday
+WEDNESDAY,Miércoles,Wednesday
+THURSDAY,Jueves,Thursday
+FRIDAY,Viernes,Friday
+SATURDAY,Sábado,Saturday
+PLACE_1,Ganaste,You won
+PLACE_2,Segundo lugar,Second
+PLACE_3,Tercer lugar,Third
+PLACE_4,Cuarto lugar,Fourth
+PLACE_5,Quinto lugar,Fifth
+PLACE_6,Sexto lugar,Sixth
+HISTORY_SUMMARY,"Jugadas: {played}, ganadas: {won}","Played: {played}, won: {won}"
+HISTORY_EMPTY,Todavía no hay partidas,No matches yet
+HISTORY_EMPTY_HINT,Aquí aparecen las partidas terminadas.,Finished matches appear here.
+RULES_BRISCA,Reglas de Brisca,Brisca rules
+RULES_BASE,Base,Basics
+RULES_TRICKS,Bazas,Tricks
+RULES_POINTS,Puntos,Points
+RULE_THEN,juegas,you play
+RULE_WINS,gana,wins

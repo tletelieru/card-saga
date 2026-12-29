@@ -1,0 +1,97 @@
+extends OxScreen
+
+const PARTS: Array[String] = ["aces", "threes", "cantos", "last"]
+
+
+func _init() -> void:
+	super()
+	game = Session.game()
+
+
+func _build() -> void:
+	var view := Session.view()
+	var score: Dictionary = view["score"]
+	var points: PackedInt32Array = score["points"]
+	var winners: PackedInt32Array = score["winners"]
+	var won := winners.has(Session.MY_SEAT)
+	var tied := won and winners.size() > 1
+	var title := "RESULT_LOST"
+	var sound := &"lose"
+	if tied:
+		title = "RESULT_TIED"
+		sound = &"chime"
+	elif won:
+		title = "RESULT_WON"
+		sound = &"win"
+	body.alignment = BoxContainer.ALIGNMENT_CENTER
+	body.add_child(OxIcon.create(&"crown", 90.0, &"gold" if won else &"mute"))
+	body.add_child(OxLabel.create(title, &"OxHuge").centered())
+	body.add_child(OxLabel.literal(_line(points[Session.MY_SEAT]), &"OxMuted", true).centered())
+	if score["tiebreak"]:
+		body.add_child(OxLabel.create("TIEBREAK", &"OxMuted", true).centered())
+	var order := Array(range(points.size()))
+	order.sort_custom(
+		func(a: int, b: int) -> bool:
+			if winners.has(a) != winners.has(b):
+				return winners.has(a)
+			return points[a] > points[b]
+	)
+	var box := OxPanel.create()
+	for seat: int in order:
+		if box.content.get_child_count() > 0:
+			box.content.add_child(HSeparator.new())
+		box.content.add_child(_row(seat, score))
+	body.add_child(box)
+	footer.add_child(OxButton.create("REMATCH", _on_rematch, OxButton.Kind.PRIMARY))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 8)
+	for option: Array in [["CHANGE_SETUP", _on_setup], ["HOME", _on_home]]:
+		var button := OxButton.create(option[0] as String, option[1] as Callable)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(button)
+	footer.add_child(row)
+	OxMusic.stop()
+	OxSfx.play(sound)
+
+
+func _row(seat: int, score: Dictionary) -> OxListRow:
+	var player := Session.seat_name(seat)
+	var parts: Array[String] = []
+	var breakdown: Dictionary = score["breakdown"][seat]
+	for part in PARTS:
+		if breakdown[part] > 0:
+			parts.append("%s %d" % [tr("PART_%s" % part.to_upper()), breakdown[part]])
+	if score["tiebreak"]:
+		parts.append("%s %d" % [tr("PART_MONOS"), score["monos"][seat]])
+	var detail := tr("NO_POINTS") if parts.is_empty() else ", ".join(parts)
+	var total := OxLabel.literal(str(score["points"][seat]), &"OxTitle")
+	var winner: bool = (score["winners"] as PackedInt32Array).has(seat)
+	if winner:
+		total.theme_type_variation = &"OxGoldTitle"
+	return OxListRow.create(OxAvatar.create(player, Session.is_bot(seat)), player, detail, total)
+
+
+func _line(points: int) -> String:
+	return tr("RESULT_POINTS").format({"points": points})
+
+
+func handle_back() -> bool:
+	_on_home()
+	return true
+
+
+func _on_rematch() -> void:
+	Session.rematch()
+	Router.open_table()
+
+
+func _on_setup() -> void:
+	Router.game = game
+	Session.leave()
+	Router.reset(&"home")
+	Router.go(&"setup")
+
+
+func _on_home() -> void:
+	Session.leave()
+	Router.reset(&"home")

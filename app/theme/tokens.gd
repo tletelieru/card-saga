@@ -29,6 +29,16 @@ const DARK: Dictionary[StringName, Color] = {
 	&"scrim": Color("#000000aa"),
 }
 
+const CARD: Dictionary[StringName, Color] = {
+	&"edge": Color("#1c2230"),
+	&"face": Color("#fbf5e6"),
+	&"focus": Color("#1f5f99"),
+	&"best": Color("#a87808"),
+}
+const SPANISH_SUITS: Array[Color] = [
+	Color("#a87808"), Color("#c2362f"), Color("#2f5fa8"), Color("#2f7d3a")
+]
+
 const PIXEL := 3
 const GAP := 10
 const PAGE_MARGIN := 14

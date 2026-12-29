@@ -29,8 +29,12 @@ static func fade_out(node: CanvasItem, duration: float = NORMAL) -> void:
 	await tween.finished
 
 
+static func pause(node: Node, duration: float) -> void:
+	await node.get_tree().create_timer(duration).timeout
+
+
 static func move(node: Control, target: Vector2, duration: float = NORMAL) -> void:
-	if reduced:
+	if reduced or duration <= 0.0:
 		node.position = target
 		return
 	var tween := _tween(node)

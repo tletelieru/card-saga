@@ -45,6 +45,10 @@ func set_options(options: Array[String]) -> void:
 		_row.add_child(button)
 
 
+func disable_option(index: int) -> void:
+	_buttons[index].disabled = true
+
+
 func _on_pressed(index: int) -> void:
 	if index == selected:
 		return

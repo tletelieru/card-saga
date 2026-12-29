@@ -18,6 +18,7 @@ const DEFAULTS: Dictionary[StringName, Variant] = {
 	&"vibration": true,
 	&"color_symbols": false,
 	&"reduced_motion": false,
+	&"setups": {},
 }
 
 var path := "user://settings.cfg"
