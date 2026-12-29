@@ -1,0 +1,38 @@
+name: card-saga
+
+services:
+  game:
+    build:
+      context: ../build/server
+      dockerfile: ../../server/Dockerfile
+    restart: unless-stopped
+    environment:
+      CARD_SAGA_USER: ${CARD_SAGA_USER:?}
+      CARD_SAGA_PASSWORD: ${CARD_SAGA_PASSWORD:?}
+      CARD_SAGA_PROXY: '1'
+    volumes:
+      - rooms:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 1g
+    cpus: 4
+
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [game]
+    ports:
+      - '127.0.0.1:47790:8080'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./join:/srv/join:ro
+      - ../build/web:/srv/web:ro
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ['no-new-privileges:true']
+
+volumes:
+  rooms:
