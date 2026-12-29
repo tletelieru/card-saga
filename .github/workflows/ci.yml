@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_TEMPLATES: 4.8.stable
+  GODOT_BIN: /usr/local/bin/godot
+
+jobs:
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install gdtoolkit==4.8.0
+      - run: gdformat --check app core net server tests
+      - run: gdlint app core net server tests
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Godot
+        run: |
+          curl -sfL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip && rm godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" "$GODOT_BIN"
+      - run: node tools/godot.mjs import
+      - run: node tools/godot.mjs test
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Godot
+        run: |
+          curl -sfL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip && rm godot.zip
+          sudo mv "Godot_v${GODOT_VERSION}_linux.x86_64" "$GODOT_BIN"
+      - name: Install the web template
+        run: |
+          folder="$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATES}"
+          mkdir -p "$folder"
+          curl -sfL -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q -j templates.tpz 'templates/web_nothreads_*' templates/version.txt -d "$folder"
+          rm templates.tpz
+      - run: node tools/godot.mjs import
+      - run: mkdir -p build/web && touch build/.gdignore && "$GODOT_BIN" --headless --path . --export-release Web build/web/index.html
+      - run: test -s build/web/index.wasm && test -s build/web/index.pck
+      - uses: actions/upload-artifact@v5
+        with:
+          name: web
+          path: build/web
+          retention-days: 7

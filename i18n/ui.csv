@@ -1,0 +1,53 @@
+keys,es,en
+APP_NAME,Card Saga,Card Saga
+BACK,Volver,Back
+WELCOME_TITLE,¿Cómo te llamas?,What's your name?
+WELCOME_HINT,Así te verán los demás en la mesa.,This is how others will see you at the table.
+NAME,Nombre,Name
+NAME_PLACEHOLDER,Tu nombre,Your name
+START,Empezar,Start
+LANGUAGE,Idioma,Language
+LANGUAGE_ES,Español,Español
+LANGUAGE_EN,English,English
+GAME_TREBOL,7 de Trébol,7 of Clubs
+GAME_TREBOL_SUMMARY,Bazas y dominó,Tricks and dominoes
+GAME_TREBOL_PLAYERS,3 o 4 jugadores,3 or 4 players
+GAME_BRISCA,Brisca,Brisca
+GAME_BRISCA_SUMMARY,Bazas con triunfo,Tricks with trumps
+GAME_BRISCA_PLAYERS,3 o 4 jugadores,3 or 4 players
+GAME_CARIOCA,Carioca,Carioca
+GAME_CARIOCA_SUMMARY,Diez contratos,Ten contracts
+GAME_CARIOCA_PLAYERS,2 a 5 jugadores,2 to 5 players
+GAME_ESCOBA,Escoba,Escoba
+GAME_ESCOBA_SUMMARY,Suma 15,Add up to 15
+GAME_ESCOBA_PLAYERS,2 a 4 jugadores,2 to 4 players
+GAME_TELE,Tele,Tele
+GAME_TELE_SUMMARY,Tríos y escalas,Sets and runs
+GAME_TELE_PLAYERS,2 a 6 jugadores,2 to 6 players
+GAME_ONE,ONE,ONE
+GAME_ONE_SUMMARY,Colores y números,Colors and numbers
+GAME_ONE_PLAYERS,2 a 6 jugadores,2 to 6 players
+GAMES_SOON,Los juegos llegan en la próxima versión.,The games arrive in the next version.
+MODE_BOTS,Bots,Bots
+MODE_LOCAL,Local,Local
+MODE_ONLINE,Online,Online
+HISTORY,Historial,History
+RULES,Reglas,Rules
+CREDITS,Créditos,Credits
+SETTINGS,Ajustes,Settings
+THEME,Tema,Theme
+THEME_SYSTEM,Sistema,System
+THEME_LIGHT,Claro,Light
+THEME_DARK,Oscuro,Dark
+TEXT_SIZE,Texto,Text
+TEXT_NORMAL,Normal,Normal
+TEXT_LARGE,Grande,Large
+TEXT_HUGE,Muy grande,Very large
+SETTING_PIXEL_FONT,Letra pixel,Pixel font
+SETTING_PIXEL_FONT_HINT,Apágala para leer mejor,Turn it off to read better
+SETTING_MUSIC,Música,Music
+SETTING_EFFECTS,Efectos,Sound effects
+SETTING_VIBRATION,Vibración,Vibration
+SETTING_COLOR_SYMBOLS,Símbolos en colores,Symbols on colors
+SETTING_COLOR_SYMBOLS_HINT,Ayuda con daltonismo,Helps with color blindness
+SETTING_REDUCED_MOTION,Menos movimiento,Less motion
