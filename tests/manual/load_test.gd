@@ -8,6 +8,7 @@ var _sent: Dictionary[Object, int] = {}
 var _waits := PackedInt32Array()
 var _over := 0
 var _lost := 0
+var _game := "brisca"
 var _refused: Dictionary[String, int] = {}
 
 
@@ -21,6 +22,7 @@ func _run() -> void:
 	var level := args[1] if args.size() > 1 else "medium"
 	var seconds := args[2].to_int() if args.size() > 2 else 60
 	var url := args[3] if args.size() > 3 else URL
+	_game = args[4] if args.size() > 4 else "brisca"
 	for index in rooms:
 		_clients.append(_open(url, index, level))
 		await _step(20)
@@ -35,6 +37,7 @@ func _run() -> void:
 			. stringify(
 				{
 					"rooms": rooms,
+					"game": _game,
 					"level": level,
 					"joined": joined.size(),
 					"finished": _over,
@@ -71,7 +74,7 @@ func _open(url: String, index: int, level: String) -> Object:
 		"user": OS.get_environment("CARD_SAGA_USER"),
 		"password": OS.get_environment("CARD_SAGA_PASSWORD")
 	}
-	client.create_request = {"game": "brisca", "players": 4, "level": level, "turn_seconds": 45}
+	client.create_request = {"game": _game, "players": 4, "level": level, "turn_seconds": 45}
 	client.joined.connect(client.start, CONNECT_ONE_SHOT)
 	client.refused.connect(
 		func(reason: StringName) -> void:
@@ -90,6 +93,10 @@ func _on_view(view: Dictionary, _seq: int, client: RoomClient) -> void:
 		_sent.erase(client)
 	if view["over"]:
 		_over += 1
+		return
+	if view.get("round_over", false):
+		if client.my_seat() in (view["waiting"] as PackedInt32Array):
+			client.submit({"type": "next"})
 		return
 	var legal: Array = view["legal"]
 	if not legal.is_empty():
