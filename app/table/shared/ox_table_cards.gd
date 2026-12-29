@@ -9,6 +9,7 @@ const SIZES: Array[Vector2] = [OxCard.NORMAL, Vector2(45, 64), OxCard.SMALL]
 var chosen := PackedInt32Array()
 var _order := PackedInt32Array()
 var _nodes: Dictionary[int, OxCard] = {}
+var _fresh := PackedInt32Array()
 
 
 func _init() -> void:
@@ -31,7 +32,7 @@ func set_cards(next: PackedInt32Array) -> void:
 		if not _nodes.has(card):
 			_nodes[card] = _create(card)
 			add_child(_nodes[card])
-			_nodes[card].position = (size - _nodes[card].size) / 2.0
+			_fresh.append(card)
 	_order = next.duplicate()
 	var kept := PackedInt32Array()
 	for card in chosen:
@@ -48,14 +49,17 @@ func choose(cards_to_choose: PackedInt32Array) -> void:
 	chosen_changed.emit()
 
 
-func add(card: int, from: Vector2) -> void:
+func add(card: int, from: Rect2) -> void:
 	var node := _create(card)
 	_order.append(card)
 	_nodes[card] = node
 	add_child(node)
-	node.position = from - global_position - node.size / 2.0
+	OxCardFlight.start_at(node, from)
+	node.z_index = 1
 	_place(OxMotion.TRAVEL)
 	await OxMotion.pause(self, OxMotion.seconds(OxMotion.TRAVEL))
+	if is_instance_valid(node):
+		node.z_index = 0
 
 
 func mark(marked: PackedInt32Array) -> void:
@@ -63,7 +67,7 @@ func mark(marked: PackedInt32Array) -> void:
 		_nodes[card].best = marked.has(card)
 
 
-func collect(taken: PackedInt32Array, to: Vector2) -> void:
+func collect(taken: PackedInt32Array, to: Rect2, onto_pile: bool) -> void:
 	var leaving: Array[OxCard] = []
 	var kept := PackedInt32Array()
 	for card in _order:
@@ -73,7 +77,7 @@ func collect(taken: PackedInt32Array, to: Vector2) -> void:
 		else:
 			kept.append(card)
 	_order = kept
-	await OxCardFlight.gather(self, leaving, to)
+	await OxCardFlight.gather(self, leaving, to, onto_pile)
 
 
 func _create(card: int) -> OxCard:
@@ -103,8 +107,10 @@ func _place(duration: float) -> void:
 	var height := rows * (card_size.y + GAP) - GAP
 	for index in _order.size():
 		var node := _nodes[_order[index]]
-		node.custom_minimum_size = card_size
-		node.size = card_size
+		if node.size != card_size:
+			node.scale *= node.size / card_size
+			node.custom_minimum_size = card_size
+			node.size = card_size
 		var row := index / columns
 		var in_row := mini(columns, _order.size() - row * columns)
 		var width := (in_row - 1) * step + card_size.x
@@ -112,7 +118,8 @@ func _place(duration: float) -> void:
 			(size.x - width) / 2.0 + index % columns * step,
 			(size.y - height) / 2.0 + row * (card_size.y + GAP)
 		)
-		OxMotion.move(node, target.round(), duration)
+		OxMotion.travel(node, target.round(), 0.0 if _fresh.has(_order[index]) else duration)
+	_fresh.clear()
 
 
 func _columns(card_size: Vector2) -> int:

@@ -80,7 +80,7 @@ func _apply_theme() -> void:
 
 
 func _layout() -> void:
-	var safe := _safe_insets()
+	var safe := safe_insets(size)
 	var column := float(Tokens.WIDE_COLUMN if is_wide() else Tokens.PHONE_COLUMN)
 	if full_width:
 		column = size.x
@@ -92,12 +92,12 @@ func _layout() -> void:
 	_resized()
 
 
-func _safe_insets() -> Rect2:
+static func safe_insets(space: Vector2) -> Rect2:
 	if not OS.has_feature("mobile"):
 		return Rect2()
 	var window := Vector2(DisplayServer.window_get_size())
 	if window.x <= 0.0 or window.y <= 0.0:
 		return Rect2()
 	var area := Rect2(DisplayServer.get_display_safe_area())
-	var ratio := size / window
+	var ratio := space / window
 	return Rect2(area.position * ratio, (window - area.end).max(Vector2.ZERO) * ratio)

@@ -59,15 +59,19 @@ func _show_holder(state: Dictionary) -> void:
 		_badges[seat].set_open_card(_trump if holds else NO_CARD)
 
 
-func leave_hand(seat: int, card: int) -> Vector2:
+func take_from(seat: int, card: int) -> Rect2:
 	if seat != Session.my_seat and card == _trump:
 		_badges[seat].set_open_card(NO_CARD)
 	return super(seat, card)
 
 
+func _is_covered(state: Dictionary) -> bool:
+	return state["cover"] != TeleState.NOBODY
+
+
 func _show_other_move(move: Dictionary, _after: Dictionary) -> void:
 	var seat: int = move["seat"]
-	await bring(seat, move["card"] as int, discards)
+	await bring(seat, move["card"] as int, discards, true)
 	OxSfx.play(&"chime")
 	await OxCallout.announce(area, tell("CALL_OUT", seat))
 

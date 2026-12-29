@@ -16,10 +16,12 @@ var several := false:
 		chosen.clear()
 		select(-1)
 var chosen := PackedInt32Array()
+var expected := 0
 var _order := PackedInt32Array()
 var _nodes: Dictionary[int, OxCard] = {}
 var _wide := false
 var _dimmed: Array[int] = []
+var _arriving := -1
 
 
 func _init() -> void:
@@ -62,7 +64,22 @@ func set_cards(hand: PackedInt32Array, sorter: Callable, moving: bool = true) ->
 	for card in chosen.duplicate():
 		if not _order.has(card):
 			chosen.remove_at(chosen.find(card))
+	for card: int in added:
+		_nodes[card].position = _slot(_order.find(card), _order.size())
 	_place(OxMotion.QUICK if moving else 0.0)
+
+
+func receive(card: int, from: Rect2) -> void:
+	var node := _create(card)
+	_order.append(card)
+	_nodes[card] = node
+	OxCardFlight.start_at(node, from)
+	node.z_index = 1
+	_arriving = card
+	_place(OxMotion.QUICK)
+	await OxMotion.travel(node, _slot(_order.size() - 1, _order.size()))
+	_arriving = -1
+	node.z_index = 0
 
 
 func sort(sorter: Callable) -> void:
@@ -87,10 +104,16 @@ func dim(cards_to_dim: Array[int]) -> void:
 		_nodes[card].dimmed = card in _dimmed
 
 
-func card_center(card: int) -> Vector2:
-	if not _nodes.has(card):
-		return get_global_rect().get_center()
-	return _nodes[card].get_global_rect().get_center()
+func card_rect(card: int) -> Rect2:
+	return _nodes[card].get_global_rect() if _nodes.has(card) else middle_rect()
+
+
+func middle_rect(card_size: Vector2 = OxCard.NORMAL) -> Rect2:
+	return Rect2(get_global_rect().get_center() - card_size / 2.0, card_size)
+
+
+func slot_rect(index: int, total: int) -> Rect2:
+	return Rect2(global_position + _slot(index, total), OxCard.NORMAL)
 
 
 func _create(card: int) -> OxCard:
@@ -109,25 +132,28 @@ func _place(duration: float) -> void:
 		var node := _nodes[card]
 		node.selected = is_raised(card)
 		move_child(node, index)
+		if card == _arriving:
+			continue
 		if node.dragging:
 			node.z_index = 1
 			continue
 		node.z_index = 0
-		var target := _slot(index)
+		var target := _slot(index, _order.size())
 		if is_raised(card):
 			target.y -= OxCard.RAISE
 		OxMotion.move(node, target, duration)
 
 
-func _rows() -> int:
-	return 1 if _wide or _order.size() <= ONE_ROW else 2
+func _rows(total: int) -> int:
+	return 1 if _wide or total <= ONE_ROW else 2
 
 
-func _slot(index: int) -> Vector2:
-	var rows := _rows()
-	var top := ceili(float(_order.size()) / rows)
+func _slot(index: int, count: int) -> Vector2:
+	var total := maxi(count, expected)
+	var rows := _rows(total)
+	var top := ceili(float(total) / rows)
 	var row := index / top
-	var in_row := top if row == 0 else _order.size() - top
+	var in_row := top if row == 0 else total - top
 	var step := OxCard.NORMAL.x + GAP
 	if in_row > 1:
 		step = minf(step, (size.x - OxCard.NORMAL.x) / (in_row - 1))
@@ -175,8 +201,9 @@ func _on_dropped(card: int) -> void:
 		return
 	var closest := 0
 	for index in _order.size():
-		var slot := _slot(index) + OxCard.NORMAL / 2.0
-		if slot.distance_to(center) < (_slot(closest) + OxCard.NORMAL / 2.0).distance_to(center):
+		var best := _slot(closest, _order.size()) + OxCard.NORMAL / 2.0
+		var slot := _slot(index, _order.size()) + OxCard.NORMAL / 2.0
+		if slot.distance_to(center) < best.distance_to(center):
 			closest = index
 	_order.remove_at(_order.find(card))
 	_order.insert(closest, card)

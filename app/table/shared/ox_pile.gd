@@ -37,8 +37,9 @@ func set_label(text: String) -> void:
 	accessibility_name = text
 
 
-func center() -> Vector2:
-	return global_position + _middle()
+func top_rect() -> Rect2:
+	var corner := _middle() - _card_size / 2.0 + _offset(maxi(_shown.size() - 1, 0))
+	return Rect2(global_position + corner.round(), _card_size)
 
 
 func _fill() -> void:

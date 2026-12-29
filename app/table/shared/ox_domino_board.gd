@@ -15,6 +15,8 @@ var _low := PackedInt32Array([-1, -1, -1, -1])
 var _high := PackedInt32Array([-1, -1, -1, -1])
 var _gap := -1
 var _last := -1
+var _moving := -1
+var _moving_area := Rect2()
 
 
 func _init() -> void:
@@ -32,8 +34,24 @@ func show_board(ends: Array, last: int, without: int) -> void:
 	queue_redraw()
 
 
-func center_of(card: int) -> Vector2:
-	return global_position + _cell(CardCode.suit(card), CardCode.rank(card) - 1).get_center()
+func place(ends: Array, card: int, without: int, from: Rect2) -> void:
+	var start := Rect2(from.position - global_position, from.size)
+	_moving = card
+	_moving_area = start
+	z_index = 1
+	show_board(ends, card, without)
+	var target := _area_of(CardCode.suit(card), CardCode.rank(card) - 1)
+	await OxMotion.animate(self, _move_card.bind(start, target))
+	_moving = -1
+	z_index = 0
+	queue_redraw()
+
+
+func _move_card(done: float, start: Rect2, target: Rect2) -> void:
+	_moving_area = Rect2(
+		start.position.lerp(target.position, done), start.size.lerp(target.size, done)
+	)
+	queue_redraw()
 
 
 func _is_short() -> bool:
@@ -79,6 +97,8 @@ func _draw() -> void:
 		for place in range(_high[suit], _low[suit] - 1, -1):
 			if CardCode.make(suit, place + 1) != _gap:
 				_draw_card(suit, place)
+	if _moving >= 0:
+		_draw_card_in(_moving_area, CardCode.suit(_moving), CardCode.rank(_moving) - 1)
 
 
 func _draw_ends(suit: int) -> void:
@@ -103,12 +123,20 @@ func _draw_start(suit: int) -> void:
 	_draw_text(area, suit, TrebolDomino.CENTER, color)
 
 
-func _draw_card(suit: int, place: int) -> void:
+func _area_of(suit: int, place: int) -> Rect2:
 	var area := _cell(suit, place)
 	if place == _low[suit]:
-		area = _open(area)
-	else:
-		area.size.y += PIXEL * 2.0
+		return _open(area)
+	area.size.y += PIXEL * 2.0
+	return area
+
+
+func _draw_card(suit: int, place: int) -> void:
+	if CardCode.make(suit, place + 1) != _moving:
+		_draw_card_in(_area_of(suit, place), suit, place)
+
+
+func _draw_card_in(area: Rect2, suit: int, place: int) -> void:
 	var is_last := CardCode.make(suit, place + 1) == _last
 	OxCard.draw_stepped(self, area, PIXEL, 1, Tokens.CARD[&"best" if is_last else &"edge"])
 	var inset := PIXEL * (1.5 if is_last else 1.0)

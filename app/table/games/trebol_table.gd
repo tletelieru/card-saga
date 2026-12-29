@@ -88,17 +88,9 @@ func _show_move(after: Dictionary) -> void:
 		if seat != Session.my_seat:
 			await OxCallout.announce(area, tr("PASSED").format({"name": seat_name(seat)}))
 		return
-	var from := anchor(seat)
-	if seat == Session.my_seat:
-		from = hand.card_center(card)
-		hand.set_cards(after["hand"] as PackedInt32Array, _sorter())
-	else:
-		lose_card(seat)
+	var from := take_from(seat, card)
 	OxSfx.play(&"card")
-	var flying := OxCard.create(card, OxCard.SMALL)
-	await OxCardFlight.fly(_board, flying, from, _board.center_of(card))
-	flying.queue_free()
-	_board.show_board(after["board"] as Array, card, _removed())
+	await _board.place(after["board"] as Array, card, _removed(), from)
 
 
 func _removed() -> int:

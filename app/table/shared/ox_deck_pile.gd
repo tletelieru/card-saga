@@ -21,4 +21,4 @@ func _fill() -> void:
 
 func _offset(index: int) -> Vector2:
 	var step := OxCard.pixel_of(_card_size) * 2.0
-	return Vector2(-step * (index - (_shown.size() - 1) / 2.0), 0.0)
+	return Vector2(step * (index - (_shown.size() - 1) / 2.0), 0.0)

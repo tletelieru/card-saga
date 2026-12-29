@@ -46,24 +46,59 @@ static func move(node: Control, target: Vector2, duration: float = NORMAL) -> vo
 	await tween.finished
 
 
+static func travel(node: Control, target: Vector2, duration: float = TRAVEL) -> void:
+	if reduced or duration <= 0.0:
+		node.position = target
+		node.scale = Vector2.ONE
+		return
+	var tween := _tween(node).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(node, ^"position", target, duration)
+	tween.parallel().tween_property(node, ^"scale", Vector2.ONE, duration)
+	await tween.finished
+
+
+static func shrink(node: Control, target: Rect2, duration: float = TRAVEL) -> void:
+	if reduced or duration <= 0.0:
+		node.position = target.position
+		node.scale = target.size / node.size
+		return
+	var tween := _tween(node).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(node, ^"position", target.position, duration)
+	tween.parallel().tween_property(node, ^"scale", target.size / node.size, duration)
+	await tween.finished
+
+
+static func animate(node: Node, step: Callable, duration: float = TRAVEL) -> void:
+	if reduced:
+		step.call(1.0)
+		return
+	var tween := _tween(node).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_method(step, 0.0, 1.0, duration)
+	await tween.finished
+
+
 static func rise(node: Control, distance: float) -> void:
 	if reduced:
 		return
-	var home := node.position
-	node.position.y += distance
-	_tween(node).set_trans(Tween.TRANS_BACK).tween_property(node, ^"position", home, SLOW)
+	node.offset_transform_enabled = true
+	node.offset_transform_position = Vector2(0.0, distance)
+	_tween(node).set_trans(Tween.TRANS_BACK).tween_property(
+		node, ^"offset_transform_position", Vector2.ZERO, SLOW
+	)
 
 
 static func shake(node: Control, distance: float) -> void:
 	if reduced:
 		return
-	var home := node.position
+	node.offset_transform_enabled = true
 	var tween := _tween(node)
 	for step in SHAKES:
 		var side := 1.0 if step % 2 == 0 else -1.0
 		var reach := distance * (1.0 - float(step) / SHAKES)
-		tween.tween_property(node, ^"position", home + Vector2(side * reach, 0.0), SHAKE_SECONDS)
-	tween.tween_property(node, ^"position", home, SHAKE_SECONDS)
+		tween.tween_property(
+			node, ^"offset_transform_position", Vector2(side * reach, 0.0), SHAKE_SECONDS
+		)
+	tween.tween_property(node, ^"offset_transform_position", Vector2.ZERO, SHAKE_SECONDS)
 
 
 static func _tween(node: Node) -> Tween:

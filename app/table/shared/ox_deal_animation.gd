@@ -19,31 +19,35 @@ func _gui_input(event: InputEvent) -> void:
 		_skipped = true
 
 
-func run(first: int, packets: PackedInt32Array, anchors: Array[Vector2], deck: OxDeckPile) -> void:
+func run(
+	first: int, packets: PackedInt32Array, players: int, place: Callable, deck: OxDeckPile
+) -> void:
 	_skipped = OxMotion.reduced
 	var counts := PackedInt32Array()
-	counts.resize(anchors.size())
+	counts.resize(players)
 	for packet in packets:
-		for offset in anchors.size():
-			var seat := (first + offset) % anchors.size()
+		for offset in players:
+			var seat := (first + offset) % players
 			deck.count -= packet
 			if not _skipped:
 				OxSfx.play(&"draw")
-				await _fly_packet(packet, deck.center(), anchors[seat])
+				var targets: Array[Rect2] = []
+				for index in packet:
+					targets.append(place.call(seat, counts[seat] + index))
+				await _fly_packet(deck.top_rect(), targets)
 			counts[seat] += packet
 			landed.emit(seat, counts[seat])
 
 
-func _fly_packet(packet: int, origin: Vector2, target: Vector2) -> void:
-	for index in packet:
-		var card := OxCard.back(OxCard.SMALL)
-		_fly_one(card, origin, target)
+func _fly_packet(origin: Rect2, targets: Array[Rect2]) -> void:
+	for target in targets:
+		_fly_one(OxCard.back(), origin, target)
 		if not _skipped:
 			await OxMotion.pause(self, STAGGER)
 	if not _skipped:
 		await OxMotion.pause(self, CARD_SECONDS)
 
 
-func _fly_one(card: OxCard, origin: Vector2, target: Vector2) -> void:
+func _fly_one(card: OxCard, origin: Rect2, target: Rect2) -> void:
 	await OxCardFlight.fly(self, card, origin, target, CARD_SECONDS)
 	card.queue_free()

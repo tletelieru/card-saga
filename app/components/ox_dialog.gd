@@ -4,8 +4,7 @@ extends Panel
 signal action(id: StringName)
 
 const MAX_WIDTH := 400.0
-
-const TITLE_AND_BUTTONS := 190.0
+const LEAST_BODY := 80.0
 const CROWN := 36.0
 const RISE := 90.0
 const SHAKE := 12.0
@@ -59,6 +58,7 @@ func show_outcome(won: bool) -> void:
 
 func _ready() -> void:
 	_body.minimum_size_changed.connect(_fit)
+	_box.minimum_size_changed.connect(_fit)
 	_fit()
 	OxMotion.fade_in(self, OxMotion.QUICK)
 	var first := _box.find_next_valid_focus()
@@ -70,9 +70,11 @@ func _fit() -> void:
 	if _body == null:
 		return
 	_box.custom_minimum_size.x = minf(size.x - Tokens.PAGE_MARGIN * 2, MAX_WIDTH)
-	_scroll.custom_minimum_size.y = minf(
-		_body.get_combined_minimum_size().y, size.y - TITLE_AND_BUTTONS
-	)
+	var safe := OxScreen.safe_insets(size)
+	var margin := maxf(safe.position.y, safe.size.y) + Tokens.PAGE_MARGIN
+	var rest := _box.get_combined_minimum_size().y - _scroll.custom_minimum_size.y
+	var room := maxf(size.y - margin * 2.0 - rest, LEAST_BODY)
+	_scroll.custom_minimum_size.y = minf(_body.get_combined_minimum_size().y, room)
 
 
 func _choose(id: StringName) -> void:

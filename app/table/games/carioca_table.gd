@@ -2,6 +2,7 @@ extends OxDrawTable
 
 const LOW := CariocaRules.End.LOW
 const HIGH := CariocaRules.End.HIGH
+const STAGGER := 0.1
 
 var _board := OxMeldBoard.new()
 var _zone := OxSplit.new()
@@ -56,17 +57,47 @@ func _show_other_move(move: Dictionary, after: Dictionary) -> void:
 	var seat: int = move["seat"]
 	if move["type"] == &"add":
 		var card: int = move["card"]
-		var from := leave_hand(seat, card)
-		OxSfx.play(&"card")
-		await fly(OxCard.create(card), from, _board.center_of(move["meld"] as int))
-		_show_melds(after)
+		await _lay_cards(seat, [card], after)
 		return
-	hand.several = false
-	for card in move["cards"] as PackedInt32Array:
-		leave_hand(seat, card)
+	await _lay_cards(seat, move["cards"] as PackedInt32Array, after)
 	OxSfx.play(&"chime")
-	_show_melds(after)
 	await OxCallout.announce(area, tell("CALL_OUT", seat))
+
+
+func _lay_cards(seat: int, cards: PackedInt32Array, after: Dictionary) -> void:
+	var from: Array[Rect2] = []
+	for card in cards:
+		if seat == Session.my_seat:
+			from.append(hand.card_rect(card))
+		else:
+			from.append(take_from(seat, card))
+	_show_melds(after)
+	for card in cards:
+		_board.card_node(card).modulate.a = 0.0
+	_board.ensure_control_visible(_board.card_node(cards[-1]))
+	await get_tree().process_frame
+	hand.several = false
+	for index in cards.size():
+		if seat == Session.my_seat:
+			take_from(seat, cards[index])
+		OxSfx.play(&"card")
+		_land(cards[index], from[index])
+		if index < cards.size() - 1:
+			await OxMotion.pause(self, OxMotion.seconds(STAGGER))
+	await OxMotion.pause(self, OxMotion.seconds(OxMotion.TRAVEL))
+
+
+func _land(card: int, from: Rect2) -> void:
+	await fly(OxCard.create(card), from, _board.card_node(card).get_global_rect())
+	var node := _board.card_node(card)
+	if node != null:
+		node.modulate.a = 1.0
+
+
+func _is_covered(state: Dictionary) -> bool:
+	if not (state["round_over"] or state["over"]) or (state["results"] as Array).is_empty():
+		return false
+	return state["results"][-1]["out"] != NO_CARD and state["moves"][-1]["type"] == &"discard"
 
 
 func _play_change(before: Dictionary, after: Dictionary) -> void:
@@ -74,7 +105,8 @@ func _play_change(before: Dictionary, after: Dictionary) -> void:
 	var ended: bool = after["round_over"] or after["over"]
 	if ended and Session.is_active() and after["results"][-1]["out"] != NO_CARD:
 		OxSfx.play(&"chime")
-		await OxCallout.announce(area, tell("CALL_CLOSED", after["results"][-1]["out"] as int))
+		var key := "CALL_COVERED" if _is_covered(after) else "CALL_WON"
+		await OxCallout.announce(area, tell(key, after["results"][-1]["out"] as int))
 
 
 func _set_header(state: Dictionary) -> void:

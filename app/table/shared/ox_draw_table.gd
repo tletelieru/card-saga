@@ -35,8 +35,13 @@ func _pile_for(_card: int) -> OxDiscardPile:
 	return discards
 
 
+func _is_covered(_state: Dictionary) -> bool:
+	return false
+
+
 func _show_piles(state: Dictionary, _with_discards: bool = true) -> void:
 	deck.count = state["deck_count"]
+	discards.covered = _is_covered(state)
 	discards.cards = state["discards"]
 
 
@@ -99,7 +104,8 @@ func _play_change(before: Dictionary, after: Dictionary) -> void:
 				await _show_draw(move, after)
 			&"discard":
 				var card: int = move["card"]
-				await bring(move["seat"] as int, card, _pile_for(card))
+				var covers := move == moves[-1] and _is_covered(after)
+				await bring(move["seat"] as int, card, _pile_for(card), covers)
 			&"reshuffle":
 				OxSfx.play(&"sweep")
 				discards.cards = discards.cards.slice(-1)
@@ -114,37 +120,35 @@ func _show_draw(move: Dictionary, after: Dictionary) -> void:
 	var seat: int = move["seat"]
 	var source: StringName = move["source"]
 	var mine := seat == Session.my_seat
-	var from := _pile_of(source).center()
+	var from := _pile_of(source).top_rect()
 	var card: int = move["card"]
 	if mine and source == DECK:
 		card = (after["hand"] as PackedInt32Array)[-1]
-	var flying := OxCard.back() if card == NO_CARD else OxCard.create(card)
 	_show_piles(after, false)
 	OxSfx.play(&"draw")
-	await fly(flying, from, anchor(seat))
+	await _give(seat, card, from)
 	if mine:
 		hand.set_cards(after["hand"] as PackedInt32Array, _sorter())
 
 
-func leave_hand(seat: int, card: int) -> Vector2:
-	if seat != Session.my_seat:
-		lose_card(seat)
-		return anchor(seat)
-	var from := hand.card_center(card)
-	var rest := hand.cards().duplicate()
-	rest.remove_at(rest.find(card))
-	hand.set_cards(rest, _sorter())
-	return from
+func _give(seat: int, card: int, from: Rect2) -> void:
+	if seat == Session.my_seat:
+		await hand.receive(card, from)
+		return
+	var flying := OxCard.back() if card == NO_CARD else OxCard.create(card)
+	await fly(flying, from, _badges[seat].next_rect())
+	_badges[seat].add_card()
 
 
-func bring(seat: int, card: int, pile: OxDiscardPile) -> void:
-	var from := leave_hand(seat, card)
+func bring(seat: int, card: int, pile: OxDiscardPile, covers: bool = false) -> void:
+	var from := take_from(seat, card)
 	OxSfx.play(&"card")
-	await fly(OxCard.create(card), from, pile.center())
+	await fly(OxCard.back() if covers else OxCard.create(card), from, pile.top_rect())
+	pile.covered = covers
 	pile.cards = pile.cards + PackedInt32Array([card])
 
 
-func fly(card: OxCard, from: Vector2, to: Vector2) -> void:
+func fly(card: OxCard, from: Rect2, to: Rect2) -> void:
 	await OxCardFlight.fly(layer, card, from, to)
 	card.queue_free()
 

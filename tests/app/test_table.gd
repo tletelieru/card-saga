@@ -172,6 +172,8 @@ func test_escoba_shows_the_deck_and_the_cards_taken() -> void:
 		var deck: OxDeckPile = table.get(&"_deck")
 		var taken: OxDeckPile = table.get(&"_taken")
 		assert_int(taken.count).is_equal(0)
+		assert_bool(table.hand_row.is_ancestor_of(taken)).is_true()
+		assert_bool(table.area.is_ancestor_of(deck)).is_true()
 		assert_int(deck.count).is_equal(Session.view()["deck_count"] as int)
 		for turn in 12:
 			if not await _until_my_turn_or_round_end(table):

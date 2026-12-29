@@ -37,18 +37,19 @@ func show_cards(cards: Dictionary[Place, int]) -> void:
 	_layout()
 
 
-func play(place: Place, card: int, from: Vector2) -> void:
+func play(place: Place, card: int, from: Rect2) -> void:
 	var node := OxCard.create(card)
 	_cards[place] = node
-	await OxCardFlight.fly(self, node, from, global_position + _center(place))
+	var target := (_center(place) - OxCard.NORMAL / 2.0).round()
+	await OxCardFlight.fly(self, node, from, Rect2(global_position + target, OxCard.NORMAL))
 
 
-func collect(to: Vector2) -> void:
+func collect(to: Rect2) -> void:
 	var leaving: Array[OxCard] = []
 	leaving.assign(_cards.values())
 	_cards.clear()
 	if not leaving.is_empty():
-		await OxCardFlight.gather(self, leaving, to)
+		await OxCardFlight.gather(self, leaving, to, false)
 
 
 func mark_best(place: int) -> void:

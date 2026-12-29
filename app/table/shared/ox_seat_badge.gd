@@ -38,9 +38,26 @@ func open_card() -> int:
 	return _hand.open_card
 
 
+func expect(count: int) -> void:
+	_hand.expected = count
+
+
+func add_card() -> void:
+	_hand.count += 1
+
+
 func drop_card() -> void:
 	_hand.count = maxi(_hand.count - 1, 0)
 
 
-func anchor() -> Vector2:
-	return _hand.get_global_rect().get_center()
+func card_rect() -> Rect2:
+	return slot_rect(maxi(_hand.count - 1, 0), _hand.count)
+
+
+func next_rect() -> Rect2:
+	return slot_rect(_hand.count, _hand.count + 1)
+
+
+func slot_rect(index: int, total: int) -> Rect2:
+	var slot := _hand.slot(index, total)
+	return Rect2(_hand.global_position + slot.position, slot.size)

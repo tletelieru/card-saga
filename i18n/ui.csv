@@ -81,6 +81,7 @@ WAIT_TURN,Espera tu turno.,Wait for your turn.
 TAP_AGAIN,Tócala otra vez para jugarla.,Tap it again to play it.
 NOT_ALLOWED,Esa jugada no se puede.,That move is not allowed.
 DEALING,Reparte {name},{name} deals
+DEALING_YOU,Repartes tú,You deal
 KNOCK,Golpe,Knock
 KNOCK_CHOOSE,Primero elige el rey o el caballo.,Choose the king or the knight first.
 KNOCK_NEEDS,Para cantar necesitas el rey y el caballo de la misma pinta.,To sing you need the king and the knight of the same suit.
@@ -440,8 +441,10 @@ ADD_LATER,Puedes agregar cartas desde tu próximo turno.,You can add cards from 
 ADD_AFTER_LAYING,"Para agregar cartas, primero tienes que bajarte.","To add cards, lay down first."
 PICK_CARD,Primero elige una carta de tu mano.,Pick a card from your hand first.
 DOES_NOT_FIT,Esa carta no va en ese juego.,That card does not go on that set.
-CALL_CLOSED,¡{name} cerró!,{name} closed!
-CALL_CLOSED_YOU,¡Cerraste!,You closed!
+CALL_COVERED,¡{name} tapó!,{name} won!
+CALL_COVERED_YOU,¡Tapaste!,You won!
+CALL_WON,¡{name} ganó!,{name} won!
+CALL_WON_YOU,¡Ganaste!,You won!
 CLOSED_BY,{name} se quedó sin cartas.,{name} ran out of cards.
 CLOSED_BY_YOU,Te quedaste sin cartas.,You ran out of cards.
 NOBODY_CLOSED,Nadie se quedó sin cartas.,Nobody ran out of cards.
@@ -451,7 +454,7 @@ MOVE_ADD,{name} agregó {card},{name} added {card}
 MOVE_ADD_YOU,Agregaste {card},You added {card}
 NO_CARDS_LEFT,Sin cartas,No cards left
 LOW_WINS,Gana el menor total después de las {rounds} rondas.,The lowest total after {rounds} rounds wins.
-PART_CLOSED,Rondas cerradas,Rounds closed
+PART_CLOSED,Rondas ganadas,Rounds won
 SETUP_ONE,Junta colores y números y quédate sin cartas. Avisa con ONE cuando te quede una.,Match colors and numbers and empty your hand. Call ONE when you have one card left.
 HINTS_ONE,Solo en fácil: marca qué cartas puedes jugar y avisa si olvidas decir ONE,Easy only: marks the cards you can play and warns if you forget to call ONE
 RULES_ONE,Reglas de ONE,ONE rules

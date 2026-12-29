@@ -10,6 +10,7 @@ const RESULT_WAIT := 0.8
 var view: Dictionary = {}
 var header := OxMatchHeader.new()
 var hand := OxHand.new()
+var hand_row := HBoxContainer.new()
 var area: Control
 var actions := HBoxContainer.new()
 var layer := Control.new()
@@ -59,6 +60,10 @@ func _build() -> void:
 
 func _build_area() -> Control:
 	return Control.new()
+
+
+func _pile_beside_hand() -> OxPile:
+	return null
 
 
 func _build_actions() -> void:
@@ -194,14 +199,35 @@ func seat_name(seat: int) -> String:
 	return tr("YOU") if seat == Session.my_seat else Session.seat_name(seat)
 
 
-func anchor(seat: int) -> Vector2:
+func seat_rect(seat: int) -> Rect2:
 	if seat == Session.my_seat:
-		return hand.get_global_rect().get_center()
-	return _badges[seat].anchor()
+		return hand.middle_rect(OxCard.SMALL)
+	return _badges[seat].card_rect()
 
 
-func lose_card(seat: int) -> void:
-	_badges[seat].drop_card()
+func take_from(seat: int, card: int) -> Rect2:
+	if seat != Session.my_seat:
+		var from := _badges[seat].card_rect()
+		_badges[seat].drop_card()
+		return from
+	var place := hand.card_rect(card)
+	var rest := hand.cards().duplicate()
+	rest.remove_at(rest.find(card))
+	hand.set_cards(rest, _sorter())
+	return place
+
+
+func _deal_place(seat: int, index: int) -> Rect2:
+	var total := _cards_each()
+	if seat == Session.my_seat:
+		return hand.slot_rect(index, total)
+	return _badges[seat].slot_rect(index, total)
+
+
+func _expect(count: int) -> void:
+	hand.expected = count
+	for seat in _badges:
+		_badges[seat].expect(count)
 
 
 func set_status(text: String, wrong: bool = false) -> void:
@@ -262,7 +288,8 @@ func _build_layout() -> void:
 	_build_actions()
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_status.max_lines_visible = STATUS_LINES
-	for part: Control in [header, _opponents, area, actions, _status, hand]:
+	_build_hand_row()
+	for part: Control in [header, _opponents, area, actions, _status, hand_row]:
 		_main.add_child(part)
 	_side.size_flags_horizontal = Control.SIZE_FILL
 	_side.custom_minimum_size.x = SIDE_WIDTH
@@ -274,6 +301,19 @@ func _build_layout() -> void:
 	_split.add_child(_main)
 	_split.add_child(_side)
 	body.add_child(_split)
+
+
+func _build_hand_row() -> void:
+	hand_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hand_row.add_theme_constant_override(&"separation", 6)
+	hand_row.add_child(hand)
+	var pile := _pile_beside_hand()
+	if pile == null:
+		return
+	var place := OxPileRow.create([pile])
+	place.size_flags_horizontal = Control.SIZE_FILL
+	place.custom_minimum_size.x = OxPile.WIDTH
+	hand_row.add_child(place)
 
 
 func _resized() -> void:
@@ -319,9 +359,12 @@ func _open() -> void:
 
 func _deal(dealt: Dictionary) -> void:
 	_set_busy(true)
-	set_status(tr("DEALING").format({"name": seat_name(dealt["dealer"] as int)}))
+	var dealer: int = dealt["dealer"]
+	var dealing_key := "DEALING_YOU" if dealer == Session.my_seat else "DEALING"
+	set_status(tr(dealing_key).format({"name": seat_name(dealer)}))
 	for seat in _badges:
 		_badges[seat].set_count(0)
+	_expect(_cards_each())
 	var on_table := _table_cards(dealt)
 	var fixed := _table_deck()
 	var deck := _passing_deck() if fixed == null else fixed
@@ -330,9 +373,6 @@ func _deal(dealt: Dictionary) -> void:
 	await get_tree().process_frame
 	var dealing := OxDealAnimation.new()
 	add_child(dealing)
-	var anchors: Array[Vector2] = []
-	for seat in dealt["players"] as int:
-		anchors.append(anchor(seat))
 	var mine: PackedInt32Array = dealt["hand"]
 	dealing.landed.connect(
 		func(seat: int, count: int) -> void:
@@ -341,8 +381,10 @@ func _deal(dealt: Dictionary) -> void:
 			else:
 				_badges[seat].set_count(count)
 	)
-	await dealing.run(dealt["leader"] as int, _deal_packets(), anchors, deck)
+	var players: int = dealt["players"]
+	await dealing.run(dealt["leader"] as int, _deal_packets(), players, _deal_place, deck)
 	dealing.queue_free()
+	_expect(0)
 	hand.sort(_sorter())
 	await _deal_table(on_table)
 	if fixed == null:

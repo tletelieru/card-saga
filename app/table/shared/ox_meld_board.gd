@@ -41,10 +41,15 @@ func show_melds(melds: Array[PackedInt32Array], owners: Array[String]) -> void:
 	_fill()
 
 
-func center_of(meld: int) -> Vector2:
-	if meld >= _boxes.size():
-		return get_global_rect().get_center()
-	return _canvas.global_position + _boxes[meld].get_center()
+func card_node(card: int) -> OxCard:
+	for part in _canvas.get_children():
+		if part.is_queued_for_deletion() or not part is OxMeldView:
+			continue
+		for child in part.get_children():
+			var node := child as OxCard
+			if node != null and node.card == card:
+				return node
+	return null
 
 
 func _fill() -> void:

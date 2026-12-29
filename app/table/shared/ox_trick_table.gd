@@ -25,9 +25,7 @@ func _play_card(before: Dictionary, after: Dictionary) -> void:
 	var seat: int = before["turn"]
 	var cards: PackedInt32Array = _cards_on_table(after)["cards"]
 	var card := cards[(before["current"] as PackedInt32Array).size()]
-	var from := hand.card_center(card) if seat == Session.my_seat else anchor(seat)
-	if seat == Session.my_seat:
-		hand.set_cards(after["hand"] as PackedInt32Array, _sorter())
+	var from := take_from(seat, card)
 	OxSfx.play(&"card")
 	await _trick.play(place_of(seat), card, from)
 
@@ -38,7 +36,7 @@ func _collect_trick(after: Dictionary) -> void:
 		return
 	_mark_best(trick["cards"] as PackedInt32Array, trick["leader"] as int)
 	await OxMotion.pause(self, trick_hold)
-	await _trick.collect(anchor(trick["winner"] as int))
+	await _trick.collect(seat_rect(trick["winner"] as int))
 
 
 func _show_trick() -> void:

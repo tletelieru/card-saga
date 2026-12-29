@@ -22,8 +22,12 @@ func _build_area() -> Control:
 	_show_piles(view)
 	var split := OxSplit.new()
 	split.add_child(_cards)
-	split.add_child(OxPileRow.create([_deck, _taken]))
+	split.add_child(OxPileRow.create([_deck]))
 	return split
+
+
+func _pile_beside_hand() -> OxPile:
+	return _taken
 
 
 func _table_deck() -> OxDeckPile:
@@ -38,7 +42,7 @@ func _deal_table(cards: PackedInt32Array) -> void:
 	for card in cards:
 		_deck.count -= 1
 		OxSfx.play(&"draw")
-		await _cards.add(card, _deck.center())
+		await _cards.add(card, _deck.top_rect())
 
 
 func _show_piles(state: Dictionary) -> void:
@@ -128,12 +132,7 @@ func _show_deal(after: Dictionary) -> void:
 
 func _bring(seat: int, cards: PackedInt32Array) -> void:
 	for card in cards:
-		var from := anchor(seat)
-		if seat == Session.my_seat:
-			from = hand.card_center(card)
-			hand.set_cards(EscobaRules.without(hand.cards(), [card]), _sorter())
-		else:
-			lose_card(seat)
+		var from := take_from(seat, card)
 		OxSfx.play(&"card")
 		await _cards.add(card, from)
 
@@ -150,9 +149,9 @@ func _take_away(
 		await OxCallout.announce(area, tr(call))
 	var seat: int = move["seat"]
 	if _team(seat) != _my_team():
-		await _cards.collect(cards, anchor(seat))
+		await _cards.collect(cards, seat_rect(seat), false)
 		return
-	await _cards.collect(cards, _taken.center())
+	await _cards.collect(cards, _taken.top_rect(), true)
 	_taken.count += cards.size()
 
 

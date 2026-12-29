@@ -75,6 +75,6 @@ func test_everyone_sees_who_holds_the_trump() -> void:
 	table._render()
 	assert_int((badges[2] as OxSeatBadge).open_card()).is_equal(trump)
 	assert_int((badges[1] as OxSeatBadge).open_card()).is_equal(OxOpponentHand.NO_CARD)
-	table.leave_hand(2, trump)
+	table.take_from(2, trump)
 	assert_int((badges[2] as OxSeatBadge).open_card()).is_equal(OxOpponentHand.NO_CARD)
 	table.view = before

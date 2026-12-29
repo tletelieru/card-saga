@@ -65,7 +65,7 @@ func _play_change(before: Dictionary, after: Dictionary) -> void:
 		return
 	OxSfx.play(&"chime")
 	var last: Dictionary = after["results"][-1]
-	var text := tr("NO_MOVES") if last["blocked"] else tell("CALL_CLOSED", last["winner"] as int)
+	var text := tr("NO_MOVES") if last["blocked"] else tell("CALL_WON", last["winner"] as int)
 	await OxCallout.announce(area, text)
 
 
@@ -78,10 +78,10 @@ func _show_draw(move: Dictionary, after: Dictionary) -> void:
 			if not hand.cards().has(card):
 				fresh.append(card)
 	_show_piles(after, false)
-	for index in mini(move["count"] as int, MOST_FLIGHTS):
-		var flying := OxCard.create(fresh[index]) if index < fresh.size() else OxCard.back()
+	var drawn := fresh.size() if mine else move["count"] as int
+	for index in mini(drawn, MOST_FLIGHTS):
 		OxSfx.play(&"draw")
-		await fly(flying, deck.center(), anchor(seat))
+		await _give(seat, fresh[index] if mine else NO_CARD, deck.top_rect())
 		if not Session.is_active():
 			return
 	if mine:
