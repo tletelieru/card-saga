@@ -154,3 +154,89 @@ RULES_TRICKS,Bazas,Tricks
 RULES_POINTS,Puntos,Points
 RULE_THEN,juegas,you play
 RULE_WINS,gana,wins
+TURN_TIME,Tiempo por turno,Time per turn
+TIME_30,30 s,30 s
+TIME_45,45 s,45 s
+TIME_90,90 s,90 s
+TIME_NONE,Libre,No limit
+CREATE_TABLE,Crear mesa,Create table
+TABLE_FAILED,No se pudo abrir la mesa en este equipo.,The table could not be opened on this device.
+LOCAL_TITLE,Juego local,Local play
+USE_CODE,Usar código,Use a code
+SCAN_QR,Escanear QR,Scan QR
+TABLES_FOUND,Mesas encontradas,Tables found
+SEARCHING,Buscando mesas…,Looking for tables…
+SEARCH_FAILED,Aquí no se pueden buscar mesas. Usa el código y la dirección.,Tables cannot be searched here. Use the code and the address.
+LOCAL_NOTE,"No necesita internet. Si no hay Wi-Fi, una persona activa su zona Wi-Fi y las demás se conectan a ella.","No internet needed. Without Wi-Fi, one person turns on their hotspot and the others connect to it."
+ENTER,Entrar,Join
+TABLE_OF,Mesa de {name},{name}'s table
+TABLE_DETAIL,"{game}, {taken} de {seats}","{game}, {taken} of {seats}"
+CODE_TITLE,Código de la mesa,Table code
+CODE_HINT,Son cuatro letras o números. Los ve quien creó la mesa.,Four letters or numbers. The table's creator can see them.
+ADDRESS_HINT,"Si la mesa no aparece en la lista, escribe también su dirección.","If the table is not on the list, write its address too."
+ADDRESS_EXAMPLE,192.168.43.1,192.168.43.1
+ADDRESS_WRONG,Esa dirección no es válida.,That address is not valid.
+NO_TABLES,No hay mesas en la lista. Escribe la dirección.,There are no tables on the list. Write the address.
+CONNECTING,Conectando…,Connecting…
+CONNECTING_BODY,Buscando la mesa con ese código.,Looking for the table with that code.
+FAILED_VERSION,Las versiones no son compatibles,The versions are not compatible
+FAILED_VERSION_BODY,Esta mesa usa otra versión del juego. Actualicen los dos para entrar.,This table uses another version of the game. Update both to join.
+FAILED_FULL,La mesa está llena,The table is full
+FAILED_FULL_BODY,Todos los puestos tienen una persona.,Every seat has a person.
+FAILED_NOT_FOUND,Ese código no es de esta mesa,That code is not for this table
+FAILED_NOT_FOUND_BODY,Revisa las cuatro letras o números y vuelve a intentar.,Check the four letters or numbers and try again.
+FAILED_STARTED,La partida ya empezó,The match already started
+FAILED_STARTED_BODY,Puedes entrar cuando termine.,You can join when it ends.
+FAILED_RATE_LIMITED,Demasiados intentos,Too many tries
+FAILED_RATE_LIMITED_BODY,Espera un minuto y vuelve a intentar.,Wait a minute and try again.
+FAILED_UNREACHABLE,No se pudo conectar,Could not connect
+FAILED_UNREACHABLE_BODY,Los dos equipos deben estar en la misma red. Algunas redes no dejan que se vean entre ellos: en ese caso sirve la zona Wi-Fi.,Both devices must be on the same network. Some networks keep devices apart: a hotspot works in that case.
+WAY_TITLE,¿Cómo se conectan?,How will you connect?
+WAY_WIFI,Mismo Wi-Fi,Same Wi-Fi
+WAY_WIFI_BODY,"Teléfonos y PC en la misma red, con o sin internet.","Phones and PCs on the same network, with or without internet."
+WAY_HOTSPOT,Zona Wi-Fi,Hotspot
+WAY_HOTSPOT_BODY,Tu teléfono crea la red y los demás se conectan. El juego no gasta datos móviles.,Your phone creates the network and the others connect. The game uses no mobile data.
+WAY_DIRECT,Directo,Direct
+WAY_DIRECT_BODY,"Bluetooth y Wi-Fi entre teléfonos Android, sin red. Llega en una próxima versión.","Bluetooth and Wi-Fi between Android phones, without a network. It arrives in a later version."
+NEXT,Seguir,Next
+TABLE_CODE,Código para entrar,Code to join
+NO_NETWORK,Sin red Wi-Fi,No Wi-Fi network
+HOTSPOT_STEPS,"Activa tu zona Wi-Fi y dile a los demás que se conecten a esa red. Después abren Juego local y ven tu mesa.","Turn on your hotspot and have the others connect to it. Then they open Local play and see your table."
+OPEN_HOTSPOT,Abrir zona Wi-Fi,Open hotspot settings
+SEAT_WAITING,Espera,Waiting
+SEAT_READY,Listo,Ready
+SEAT_CREATOR,Creó la mesa,Created the table
+SEAT_FREE,Puesto libre,Free seat
+NAME_YOU,{name} (tú),{name} (you)
+NO_SIGNAL,Sin señal,No signal
+TABLE_SUMMARY,"{players} jugadores, bots en {level}, turno: {time}","{players} players, bots on {level}, turn: {time}"
+WAITING_READY,Falta {number} por estar listo,{number} not ready yet
+CONTINUE_MATCH,Seguir la partida,Continue the match
+READY,Estoy listo,I'm ready
+NOT_READY,Ya no estoy listo,I'm not ready
+SAVE,Guardar,Save
+CLOSE_TABLE,Cerrar mesa,Close table
+CLOSE_TABLE_TITLE,¿Cerrar la mesa?,Close the table?
+CLOSE_TABLE_BODY,Los demás salen de la mesa.,The others leave the table.
+EXIT_BODY_CREATOR,La mesa se cierra para todos. La partida queda guardada en este equipo.,The table closes for everyone. The match stays saved on this device.
+EXIT_BODY_GUEST,Un bot sigue por ti. La partida continúa con los demás.,A bot takes over for you. The match goes on with the others.
+WITH_TIME,{text} ({seconds} s),{text} ({seconds} s)
+PERSON_LOST,{name} perdió la conexión,{name} lost the connection
+BOT_PLAYS_IN,Un bot juega por esa persona en {seconds} s,A bot plays for them in {seconds} s
+PUT_BOT,Poner bot,Use a bot
+RECONNECTING,Reconectando…,Reconnecting…
+RECONNECTING_BODY,Intento {number}. Tu puesto queda guardado 10 minutos.,Try {number}. Your seat is kept for 10 minutes.
+RETRY_NOW,Reintentar ahora,Try now
+LEAVE_TABLE,Salir de la mesa,Leave the table
+TABLE_CLOSED,La mesa se cerró,The table was closed
+TABLE_CLOSED_BODY,Quien la creó salió. La partida quedó guardada en su equipo y se puede retomar con la misma gente.,Its creator left. The match stays saved on their device and can be resumed with the same people.
+TABLE_LOST,Se perdió la mesa,The table was lost
+TABLE_LOST_BODY,No se pudo volver a conectar en 10 minutos.,It was not possible to reconnect in 10 minutes.
+TABLE_GONE_BODY,Esa mesa ya no existe.,That table no longer exists.
+BACK_HOME,Volver al inicio,Back to home
+RETURN,Volver,Return
+RETURN_HINT,Tu puesto sigue guardado,Your seat is still kept
+RESUME_LOCAL,"Mesa local, con la misma gente","Local table, with the same people"
+SCAN_HINT,Apunta al QR que muestra quien creó la mesa.,Point at the QR shown by the table's creator.
+CAMERA_NEEDED,Permite usar la cámara,Allow the camera
+CAMERA_NEEDED_BODY,Se usa solo para leer el QR de la mesa. También puedes escribir el código.,It is only used to read the table's QR. You can also type the code.

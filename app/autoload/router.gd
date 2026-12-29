@@ -7,6 +7,10 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"setup": "res://app/screens/setup/setup_screen.tscn",
 	&"rules": "res://app/screens/rules/rules_screen.tscn",
 	&"history": "res://app/screens/history/history_screen.tscn",
+	&"local": "res://app/screens/local/local_screen.tscn",
+	&"scan": "res://app/screens/scan/scan_screen.tscn",
+	&"connect": "res://app/screens/connect/connect_screen.tscn",
+	&"lobby": "res://app/screens/lobby/lobby_screen.tscn",
 	&"brisca_table": "res://app/table/games/brisca_table.tscn",
 	&"result": "res://app/screens/result/result_screen.tscn",
 }
@@ -14,6 +18,7 @@ const SCREENS: Dictionary[StringName, String] = {
 const BACK_REPEAT_MS := 250
 
 var game := &"brisca"
+var mode := &"bots"
 var _last_back := -BACK_REPEAT_MS
 var _stack: Array[StringName] = []
 
@@ -44,6 +49,11 @@ func go(screen: StringName) -> void:
 func go_game(screen: StringName, game_id: StringName) -> void:
 	game = game_id
 	go(screen)
+
+
+func open_lobby() -> void:
+	_stack.assign([&"home", &"lobby"])
+	_show()
 
 
 func open_table() -> void:

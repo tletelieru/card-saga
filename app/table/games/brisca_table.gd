@@ -44,12 +44,11 @@ func _play_change(before: Dictionary, after: Dictionary) -> void:
 	var trick := _cards_on_table(after)
 	var cards: PackedInt32Array = trick["cards"]
 	var card := cards[(before["current"] as PackedInt32Array).size()]
-	var players: int = view["players"]
-	var from := hand.card_center(card) if seat == Session.MY_SEAT else anchor(seat)
-	if seat == Session.MY_SEAT:
+	var from := hand.card_center(card) if seat == Session.my_seat else anchor(seat)
+	if seat == Session.my_seat:
 		hand.set_cards(after["hand"] as PackedInt32Array, _sorter())
 	OxSfx.play(&"card")
-	await _trick.play(OxTrickArea.place_of(seat, players), card, from)
+	await _trick.play(place_of(seat), card, from)
 	var cantos: Array[Dictionary] = after["cantos"]
 	if cantos.size() > (before["cantos"] as Array).size():
 		OxSfx.play(&"knock")
@@ -73,7 +72,7 @@ func _render() -> void:
 	var cards: PackedInt32Array = view["current"]
 	var shown: Dictionary[OxTrickArea.Place, int] = {}
 	for index in cards.size():
-		shown[OxTrickArea.place_of(_seat_of(index), view["players"] as int)] = cards[index]
+		shown[place_of(_seat_of(index))] = cards[index]
 	_trick.show_cards(shown)
 	_mark_best(cards, view["leader"] as int)
 	_knock.disabled = not my_turn()
@@ -120,7 +119,7 @@ func _recent_plays() -> Array[String]:
 		var cards: PackedInt32Array = group["cards"]
 		for index in cards.size():
 			var seat: int = (group["leader"] + index) % view["players"]
-			var key := "YOU_PLAYED" if seat == Session.MY_SEAT else "PLAYED"
+			var key := "YOU_PLAYED" if seat == Session.my_seat else "PLAYED"
 			plays.push_front(
 				tr(key).format({"name": seat_name(seat), "card": OxCard.describe(cards[index])})
 			)
@@ -178,7 +177,7 @@ func _show_tricks() -> void:
 	content.add_theme_constant_override(&"separation", 6)
 	var tricks: Array[Dictionary] = view["tricks"]
 	for index in tricks.size():
-		if tricks[index]["winner"] != Session.MY_SEAT:
+		if tricks[index]["winner"] != Session.my_seat:
 			continue
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 4)
@@ -211,6 +210,11 @@ func _can_knock(card: int) -> bool:
 	)
 
 
+func place_of(seat: int) -> OxTrickArea.Place:
+	var players: int = view["players"]
+	return OxTrickArea.place_of(posmod(seat - Session.my_seat, players), players)
+
+
 func _seat_of(index: int) -> int:
 	return (view["leader"] + index) % view["players"]
 
@@ -231,7 +235,7 @@ func _mark_best(cards: PackedInt32Array, leader: int) -> void:
 		return
 	var trump := CardCode.suit(view["trump"] as int)
 	var seat := leader + BriscaRules.best_of(BriscaRules.to_indexes(cards), trump)
-	_trick.mark_best(OxTrickArea.place_of(seat % (view["players"] as int), view["players"] as int))
+	_trick.mark_best(place_of(seat % (view["players"] as int)))
 
 
 func _trump_holder(trump: int) -> String:

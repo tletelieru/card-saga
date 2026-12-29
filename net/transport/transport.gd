@@ -14,3 +14,7 @@ const HOST := 1
 @abstract func close(peer: int) -> void
 
 @abstract func poll() -> void
+
+
+func address_of(_peer: int) -> String:
+	return ""

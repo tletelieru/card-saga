@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -13,6 +13,11 @@ export function godot(args, options = {}) {
 
 const TASKS = {
   import: () => godot(['--import']),
+  android: () => {
+    mkdirSync(join(ROOT, 'build', 'android'), { recursive: true })
+    const template = existsSync(join(ROOT, 'android', 'build')) ? [] : ['--install-android-build-template']
+    return godot([...template, '--export-debug', 'Android', 'build/android/card-saga.apk'])
+  },
   test: (path = 'res://tests') =>
     godot(['-s', 'res://addons/gdUnit4/bin/GdUnitCmdTool.gd', '-c', '-a', path]),
 }

@@ -23,6 +23,9 @@ var _side_scores := MarginContainer.new()
 var _recent := VBoxContainer.new()
 var _queue: Array[Dictionary] = []
 var _busy := false
+var _status_text := ""
+var _timed := false
+var _away := OxAwayBanner.new()
 
 
 func _build() -> void:
@@ -42,7 +45,12 @@ func _build() -> void:
 	Session.view_changed.connect(_on_view_changed)
 	Session.refused.connect(_on_refused)
 	Session.closed.connect(_on_closed, CONNECT_ONE_SHOT)
+	Lobby.room_changed.connect(_on_room_changed)
 	OxMusic.play(TrackMap.track(game, _music_part(view)))
+	if Session.is_remote():
+		_away.over = area
+		add_child(_away)
+		add_child(OxConnectionGuard.new())
 	_open.call_deferred()
 
 
@@ -118,20 +126,22 @@ func handle_back() -> bool:
 
 
 func my_turn() -> bool:
-	return not _busy and not view["over"] and view["turn"] == Session.MY_SEAT
+	return not _busy and not view["over"] and view["turn"] == Session.my_seat
 
 
 func seat_name(seat: int) -> String:
-	return tr("YOU") if seat == Session.MY_SEAT else Session.seat_name(seat)
+	return tr("YOU") if seat == Session.my_seat else Session.seat_name(seat)
 
 
 func anchor(seat: int) -> Vector2:
-	if seat == Session.MY_SEAT:
+	if seat == Session.my_seat:
 		return hand.get_global_rect().get_center()
 	return _badges[seat].anchor()
 
 
 func set_status(text: String, wrong: bool = false) -> void:
+	_timed = false
+	_status_text = text
 	_status.text = text
 	_status.theme_type_variation = &"OxBad" if wrong else &"OxGold"
 
@@ -149,14 +159,20 @@ func ask_exit() -> void:
 	leave.name = "leave"
 	var stay := OxButton.create("KEEP_PLAYING")
 	stay.name = "stay"
-	var dialog := OxDialog.create("EXIT_TITLE", "EXIT_BODY", [stay, leave])
+	var dialog := OxDialog.create("EXIT_TITLE", _exit_text(), [stay, leave])
 	dialog.action.connect(
 		func(id: StringName) -> void:
 			if id == &"leave":
-				Session.leave()
+				Session.quit()
 				Router.reset(&"home")
 	)
 	add_child(dialog)
+
+
+func _exit_text() -> String:
+	if not Session.is_remote():
+		return "EXIT_BODY"
+	return "EXIT_BODY_CREATOR" if Lobby.client.is_creator() else "EXIT_BODY_GUEST"
 
 
 func show_panel(title: String, content: Control) -> void:
@@ -173,8 +189,9 @@ func _build_layout() -> void:
 	_opponents.add_theme_constant_override(&"separation", 6)
 	var players: int = view["players"]
 	for offset in range(players - 1, 0, -1):
-		var badge := OxSeatBadge.for_player(Session.seat_name(offset))
-		_badges[offset] = badge
+		var seat := (Session.my_seat + offset) % players
+		var badge := OxSeatBadge.for_player(Session.seat_name(seat))
+		_badges[seat] = badge
 		_opponents.add_child(badge)
 	actions.add_theme_constant_override(&"separation", 6)
 	_build_actions()
@@ -242,7 +259,7 @@ func _deal() -> void:
 	var mine: PackedInt32Array = view["hand"]
 	dealing.landed.connect(
 		func(seat: int, count: int) -> void:
-			if seat == Session.MY_SEAT:
+			if seat == Session.my_seat:
 				hand.set_cards(mine.slice(0, count), _sorter())
 			else:
 				_badges[seat].set_count(count)
@@ -263,10 +280,13 @@ func _on_closed() -> void:
 	_queue.clear()
 	Session.view_changed.disconnect(_on_view_changed)
 	Session.refused.disconnect(_on_refused)
+	Lobby.room_changed.disconnect(_on_room_changed)
 
 
-func _on_view_changed(next: Dictionary) -> void:
-	_queue.append(next)
+func _on_view_changed(next: Dictionary, jumped: bool) -> void:
+	if jumped:
+		_queue.clear()
+	_queue.append({"view": next, "jumped": jumped})
 	if not _busy:
 		_drain()
 
@@ -274,8 +294,10 @@ func _on_view_changed(next: Dictionary) -> void:
 func _drain() -> void:
 	_set_busy(true)
 	while not _queue.is_empty():
-		var next: Dictionary = _queue.pop_front()
-		await _play_change(view, next)
+		var change: Dictionary = _queue.pop_front()
+		var next: Dictionary = change["view"]
+		if not change["jumped"]:
+			await _play_change(view, next)
 		if not Session.is_active():
 			return
 		view = next
@@ -296,17 +318,39 @@ func _refresh() -> void:
 	for seat in _badges:
 		_badges[seat].highlighted = not view["over"] and view["turn"] == seat
 		_badges[seat].set_count(counts[seat])
-		_badges[seat].set_detail(_seat_detail(seat))
+		_badges[seat].set_detail(_seat_detail(seat) if _is_near(seat) else tr("NO_SIGNAL"))
 	hand.set_cards(view["hand"] as PackedInt32Array, _sorter())
 	if view["over"]:
 		set_status("")
-	elif view["turn"] == Session.MY_SEAT:
+	elif view["turn"] == Session.my_seat:
 		set_status(_turn_text())
+		_timed = true
 	else:
 		set_status(tr("TURN_OF").format({"name": seat_name(view["turn"] as int)}))
+		_timed = true
+	_show_time()
 	OxMusic.play(TrackMap.track(game, _music_part(view)))
 	_render()
 	_fill_side()
+
+
+func _process(_delta: float) -> void:
+	_show_time()
+
+
+func _show_time() -> void:
+	var seconds := Session.seconds_left() if _timed else -1
+	if seconds >= 0:
+		_status.text = tr("WITH_TIME").format({"text": _status_text, "seconds": seconds})
+
+
+func _is_near(seat: int) -> bool:
+	return not Session.is_remote() or Lobby.client.seat(seat)["online"]
+
+
+func _on_room_changed() -> void:
+	for seat in _badges:
+		_badges[seat].set_detail(_seat_detail(seat) if _is_near(seat) else tr("NO_SIGNAL"))
 
 
 func _fill_side() -> void:

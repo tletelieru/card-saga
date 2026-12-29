@@ -20,10 +20,16 @@ const SHOTS: Array[Array] = [
 	[&"brisca_table", SMALL, {&"text_size": 2, &"players": 3}, 7],
 	[&"brisca_table", WIDE, {}, 14],
 	[&"result", PHONE, {}, 99],
+	[&"local", PHONE, {}, 0],
+	[&"connect", PHONE, {}, 0],
+	[&"lobby", PHONE, {}, 0],
+	[&"lobby", SMALL, {&"theme": 2, &"text_size": 2}, 0],
+	[&"brisca_table", PHONE, {&"away": true}, 0],
 	[&"result", SMALL, {&"text_size": 2, &"theme": 2}, 99],
 ]
 
 var _action_id := 0
+var _guests: Array[Object] = []
 
 
 func _initialize() -> void:
@@ -55,6 +61,10 @@ func _run() -> void:
 		root.add_child(host)
 		var screens: Dictionary = router.get(&"SCREENS")
 		var path: String = screens[SHOTS[index][0]]
+		if SHOTS[index][0] == &"lobby":
+			await _open_table(root.get_node(^"Lobby"))
+		if SHOTS[index][2].has(&"away"):
+			await _lose_guest(root.get_node(^"Lobby"), session)
 		host.add_child((load(path) as PackedScene).instantiate())
 		for frame in 8:
 			await process_frame
@@ -63,6 +73,45 @@ func _run() -> void:
 		await process_frame
 	session.call(&"leave")
 	quit()
+
+
+func _open_table(lobby: Node) -> void:
+	if not lobby.call(&"is_active"):
+		lobby.call(&"create_table", &"brisca", 4, &"medium", 45)
+		for frame in 20:
+			await process_frame
+		var room: Object = lobby.get(&"_room")
+		var gate: Object = lobby.get(&"_gate")
+		var inside: Object = (gate.get(&"_links") as Dictionary).keys()[1]
+		for person: String in ["Rocío", "Ana"]:
+			var opener: Callable = inside.create_client
+			var client: Object = (load("res://net/session/room_client.gd") as GDScript).call(
+				&"create", [opener] as Array[Callable], room.get(&"code"), person
+			)
+			_guests.append(client)
+			for step in 10:
+				client.call(&"poll", Time.get_ticks_msec())
+				await process_frame
+		_guests[0].call(&"set_ready", true)
+	for frame in 10:
+		await process_frame
+
+
+func _lose_guest(lobby: Node, session: Node) -> void:
+	await _open_table(lobby)
+	_guests[1].call(&"set_ready", true)
+	await process_frame
+	await process_frame
+	(lobby.get(&"client") as Object).call(&"start")
+	for frame in 10:
+		await process_frame
+	session.set(&"fresh", false)
+	(lobby.get(&"_room") as Object).call(&"drop", _link_of(lobby))
+
+
+func _link_of(lobby: Node) -> Object:
+	var members: Dictionary = (lobby.get(&"_room") as Object).get(&"_members")
+	return members[1].link
 
 
 func _play(session: Node, players: int, moves: int) -> void:

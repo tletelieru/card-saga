@@ -14,5 +14,7 @@ static func announce(host: Control, text: String) -> void:
 	callout.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
 	OxMotion.fade_in(callout, OxMotion.QUICK)
 	await OxMotion.pause(callout, SECONDS)
+	if not is_instance_valid(callout):
+		return
 	await OxMotion.fade_out(callout, OxMotion.QUICK)
 	callout.queue_free()

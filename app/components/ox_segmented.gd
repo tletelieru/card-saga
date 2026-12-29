@@ -9,6 +9,11 @@ var selected := 0:
 		if value < _buttons.size():
 			_buttons[value].set_pressed_no_signal(true)
 		_paint_icons()
+var disabled := false:
+	set(value):
+		disabled = value
+		for button in _buttons:
+			button.disabled = value
 var _buttons: Array[Button] = []
 var _row := HBoxContainer.new()
 var _icons: Array[OxIcon] = []

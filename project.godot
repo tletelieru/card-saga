@@ -17,6 +17,7 @@ Settings="*res://app/autoload/settings.gd"
 OxSfx="*res://app/autoload/ox_sfx.gd"
 OxMusic="*res://app/autoload/ox_music.gd"
 Session="*res://app/autoload/session.gd"
+Lobby="*res://app/autoload/lobby.gd"
 Router="*res://app/autoload/router.gd"
 
 [debug]
@@ -34,7 +35,7 @@ window/handheld/orientation=6
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
+enabled=PackedStringArray("res://addons/android_extras/plugin.cfg", "res://addons/gdUnit4/plugin.cfg")
 
 [internationalization]
 

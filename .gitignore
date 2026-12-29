@@ -2,6 +2,7 @@
 *.translation
 export_credentials.cfg
 build/
+/android/
 reports/
 logs/
 *.log

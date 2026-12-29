@@ -13,7 +13,7 @@ func _build() -> void:
 	var score: Dictionary = view["score"]
 	var points: PackedInt32Array = score["points"]
 	var winners: PackedInt32Array = score["winners"]
-	var won := winners.has(Session.MY_SEAT)
+	var won := winners.has(Session.my_seat)
 	var tied := won and winners.size() > 1
 	var title := "RESULT_LOST"
 	var sound := &"lose"
@@ -26,7 +26,7 @@ func _build() -> void:
 	body.alignment = BoxContainer.ALIGNMENT_CENTER
 	body.add_child(OxIcon.create(&"crown", 90.0, &"gold" if won else &"mute"))
 	body.add_child(OxLabel.create(title, &"OxHuge").centered())
-	body.add_child(OxLabel.literal(_line(points[Session.MY_SEAT]), &"OxMuted", true).centered())
+	body.add_child(OxLabel.literal(_line(points[Session.my_seat]), &"OxMuted", true).centered())
 	if score["tiebreak"]:
 		body.add_child(OxLabel.create("TIEBREAK", &"OxMuted", true).centered())
 	var order := Array(range(points.size()))
@@ -50,6 +50,8 @@ func _build() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(button)
 	footer.add_child(row)
+	if Session.is_remote():
+		add_child(OxConnectionGuard.new())
 	OxMusic.stop()
 	OxSfx.play(sound)
 
@@ -81,11 +83,18 @@ func handle_back() -> bool:
 
 
 func _on_rematch() -> void:
+	if Session.is_remote():
+		Lobby.client.set_ready(true)
+		Router.open_lobby()
+		return
 	Session.rematch()
 	Router.open_table()
 
 
 func _on_setup() -> void:
+	if Session.is_remote():
+		Router.open_lobby()
+		return
 	Router.game = game
 	Session.leave()
 	Router.reset(&"home")
@@ -93,5 +102,5 @@ func _on_setup() -> void:
 
 
 func _on_home() -> void:
-	Session.leave()
+	Session.quit()
 	Router.reset(&"home")

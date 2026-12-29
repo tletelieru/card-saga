@@ -13,6 +13,7 @@ func before() -> void:
 	_before = (Settings.get(&"_values") as Dictionary).duplicate()
 	SavedMatch.path = TEST_FILES % "match.save"
 	HistoryStore.path = TEST_FILES % "history.json"
+	RecentTable.path = TEST_FILES % "rooms.cfg"
 	_use({&"player_name": "Nico", &"reduced_motion": true, &"music": false, &"effects": false})
 	for index in 3:
 		HistoryStore.add(
@@ -28,7 +29,8 @@ func before() -> void:
 
 
 func after() -> void:
-	Session.leave()
+	Session.quit()
+	RecentTable.path = "user://rooms.cfg"
 	SavedMatch.clear()
 	DirAccess.remove_absolute(HistoryStore.path)
 	SavedMatch.path = "user://match.save"
@@ -129,6 +131,10 @@ func _open(screen: StringName, area: Vector2) -> Control:
 	if screen in [&"brisca_table", &"result"] and not Session.is_active():
 		Session.start(&"brisca", 4, &"easy", false, 3)
 		Session.fresh = false
+	if screen == &"lobby" and not Lobby.is_active():
+		Lobby.create_table(&"brisca", 4, &"easy", 45)
+		for frame in 10:
+			await get_tree().process_frame
 	Session.paused = true
 	var host := SubViewport.new()
 	host.size = Vector2i(area)

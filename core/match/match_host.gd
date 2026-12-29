@@ -17,6 +17,7 @@ var _module: GameModule
 var _state: GameState
 var _bot_rng: Rng
 var _replaced: Dictionary[int, Seat] = {}
+var _covered: Dictionary[int, StringName] = {}
 var _last_ids: Dictionary[int, int] = {}
 var _runner := BotRunner.new()
 var _bot_seat := -1
@@ -66,7 +67,11 @@ func replace_with_bot(seat: int, level: StringName) -> void:
 		return
 	_replaced[seat] = seats[seat]
 	seats[seat] = Seat.bot(seats[seat].player_name, level)
-	_publish()
+
+
+func play_for(seat: int, level: StringName) -> void:
+	if not seats[seat].is_bot and seat in acting_seats():
+		_covered[seat] = level
 
 
 func restore_player(seat: int) -> void:
@@ -76,11 +81,18 @@ func restore_player(seat: int) -> void:
 	_replaced.erase(seat)
 	if _bot_seat == seat:
 		_stop_bot()
-	_publish()
+
+
+func acting_seats() -> PackedInt32Array:
+	return _module.acting_seats(_state)
 
 
 func view_of(seat: int) -> Dictionary:
 	return _module.view_for(_state, seat)
+
+
+func publish() -> void:
+	_publish()
 
 
 func legal_actions(seat: int) -> Array[Dictionary]:
@@ -147,6 +159,7 @@ func _signed(seat: int, action: Dictionary) -> Dictionary:
 
 func _apply(seat: int, action: Dictionary) -> void:
 	_stop_bot()
+	_covered.clear()
 	_state = _module.apply_action(_state, _signed(seat, action))
 	_publish()
 	if _state.is_over():
@@ -155,9 +168,9 @@ func _apply(seat: int, action: Dictionary) -> void:
 
 func _begin_bot(now_ms: int) -> void:
 	for seat in _module.acting_seats(_state):
-		if not seats[seat].is_bot:
+		if not seats[seat].is_bot and not _covered.has(seat):
 			continue
-		var level := seats[seat].level
+		var level := seats[seat].level if seats[seat].is_bot else _covered[seat]
 		_bot_seat = seat
 		_bot_since = now_ms
 		_runner.start(
