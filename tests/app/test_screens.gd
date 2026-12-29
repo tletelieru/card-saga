@@ -1,0 +1,142 @@
+class_name TestScreens
+extends GdUnitTestSuite
+
+const SIZES: Array[Vector2] = [Vector2(360, 640), Vector2(390, 844), Vector2(1280, 800)]
+
+var _before: Dictionary
+
+
+func before() -> void:
+	_before = (Settings.get(&"_values") as Dictionary).duplicate()
+
+
+func after() -> void:
+	Settings.set(&"_values", _before)
+	Settings.call(&"_apply")
+
+
+func test_nothing_overflows_in_any_size_text_font_or_language() -> void:
+	var problems: Array[String] = []
+	for screen: StringName in Router.SCREENS:
+		for language: String in Settings.LANGUAGES:
+			for pixel: bool in [true, false]:
+				for text in Tokens.TEXT_SCALES.size():
+					_use({&"language": language, &"pixel_font": pixel, &"text_size": text})
+					for area in SIZES:
+						var found := await _overflow(screen, area)
+						if not found.is_empty():
+							problems.append(
+								"%s %s pixel=%s text=%d %s" % [screen, language, pixel, text, found]
+							)
+	assert_array(problems).is_empty()
+
+
+func test_text_has_enough_contrast() -> void:
+	for dark: bool in [false, true]:
+		var colors := Tokens.colors(dark)
+		for tone: StringName in [&"ink", &"mute", &"gold", &"bad", &"good"]:
+			for fill: StringName in [&"bg", &"surface"]:
+				assert_float(_contrast(colors[tone], colors[fill])).is_greater_equal(4.5)
+		for game: StringName in GamePalettes.LIGHT:
+			var accent := GamePalettes.accent(game, dark)
+			assert_float(_contrast(accent, colors[&"on_accent"])).is_greater_equal(4.5)
+
+
+func test_every_text_has_both_languages() -> void:
+	var file := FileAccess.open("res://i18n/ui.csv", FileAccess.READ)
+	var keys: Array[String] = []
+	file.get_csv_line()
+	while not file.eof_reached():
+		var line := file.get_csv_line()
+		if line.size() == 1 and line[0].is_empty():
+			continue
+		assert_int(line.size()).is_equal(3)
+		assert_str(line[1]).is_not_empty()
+		assert_str(line[2]).is_not_empty()
+		assert_bool(line[0] in keys).is_false()
+		keys.append(line[0])
+
+
+func test_no_visible_text_is_a_raw_key() -> void:
+	var raw := RegEx.create_from_string("^[A-Z]+(_[A-Z]+)+$")
+	for screen: StringName in Router.SCREENS:
+		var node := await _open(screen, SIZES[1])
+		for child in _controls(node):
+			for property: StringName in [&"text", &"placeholder_text", &"tooltip_text"]:
+				var text: Variant = child.get(property)
+				if text is String:
+					assert_object(raw.search(child.tr(text as String))).is_null()
+		node.get_parent().queue_free()
+
+
+func test_start_needs_a_name() -> void:
+	var node := await _open(&"welcome", SIZES[1])
+	var field: OxTextField = node.get(&"_name_field")
+	var start: OxButton = node.get(&"_start")
+	assert_bool(start.disabled).is_true()
+	field.text_changed.emit("  ")
+	assert_bool(start.disabled).is_true()
+	field.text_changed.emit("Nico")
+	assert_bool(start.disabled).is_false()
+	node.get_parent().queue_free()
+
+
+func test_touch_targets_are_big_enough() -> void:
+	for screen: StringName in Router.SCREENS:
+		var node := await _open(screen, SIZES[0])
+		for child in _controls(node):
+			if child is BaseButton and child.is_visible_in_tree():
+				assert_float(child.size.y).is_greater_equal(36.0)
+		node.get_parent().queue_free()
+
+
+func _use(values: Dictionary) -> void:
+	var all: Dictionary = Settings.get(&"_values")
+	for key: StringName in values:
+		all[key] = values[key]
+	Settings.call(&"_apply")
+
+
+func _open(screen: StringName, area: Vector2) -> Control:
+	var host := SubViewport.new()
+	host.size = Vector2i(area)
+	add_child(host)
+	var node: Control = (load(Router.SCREENS[screen]) as PackedScene).instantiate()
+	host.add_child(node)
+	for frame in 3:
+		await get_tree().process_frame
+	return node
+
+
+func _overflow(screen: StringName, area: Vector2) -> String:
+	var node := await _open(screen, area)
+	var found := ""
+	for child in _controls(node):
+		var box := child.get_global_rect()
+		if box.position.x < -1.0 or box.end.x > area.x + 1.0:
+			found = "%s %s %s" % [area, child.get_class(), box]
+			break
+		if child is OxLabel and _is_cut(child as OxLabel):
+			found = "%s cut: %s" % [area, (child as OxLabel).text]
+			break
+	node.get_parent().queue_free()
+	return found
+
+
+func _is_cut(label: OxLabel) -> bool:
+	return label.is_visible_in_tree() and label.get_minimum_size().y > label.size.y + 1.0
+
+
+func _controls(node: Node) -> Array[Control]:
+	var found: Array[Control] = []
+	for child in node.get_children():
+		if child is Control and (child as Control).is_visible_in_tree():
+			found.append(child as Control)
+		found.append_array(_controls(child))
+	return found
+
+
+func _contrast(a: Color, b: Color) -> float:
+	var first := a.srgb_to_linear().get_luminance()
+	var second := b.srgb_to_linear().get_luminance()
+	return (maxf(first, second) + 0.05) / (minf(first, second) + 0.05)
