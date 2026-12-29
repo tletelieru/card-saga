@@ -8,8 +8,10 @@ var selected := 0:
 		selected = value
 		if value < _buttons.size():
 			_buttons[value].set_pressed_no_signal(true)
+		_paint_icons()
 var _buttons: Array[Button] = []
 var _row := HBoxContainer.new()
+var _icons: Array[OxIcon] = []
 
 
 static func create(options: Array[String], start: int, action: Callable) -> OxSegmented:
@@ -24,6 +26,25 @@ func _init() -> void:
 	theme_type_variation = &"OxRaised"
 	_row.add_theme_constant_override(&"separation", 4)
 	add_child(_row)
+
+
+func use_growing_icon(shape: StringName, sides: Array[float]) -> OxSegmented:
+	for index in _buttons.size():
+		var button := _buttons[index]
+		button.tooltip_text = button.text
+		button.accessibility_name = button.text
+		button.text = ""
+		var icon := OxIcon.create(shape, sides[index])
+		button.add_child(icon)
+		icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+		_icons.append(icon)
+	_paint_icons()
+	return self
+
+
+func _paint_icons() -> void:
+	for index in _icons.size():
+		_icons[index].tone = &"on_accent" if index == selected else &"ink"
 
 
 func set_options(options: Array[String]) -> void:

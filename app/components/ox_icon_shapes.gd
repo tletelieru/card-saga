@@ -2,6 +2,16 @@ class_name OxIconShapes
 extends RefCounted
 
 const SHAPES: Dictionary[StringName, String] = {
+	&"letter_a":
+	"""
+..###..
+.##.##.
+##...##
+##...##
+#######
+##...##
+##...##
+""",
 	&"oros":
 	"""
 ...#####...
