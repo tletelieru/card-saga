@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Card Saga</title>
+<style>
+:root { color-scheme: light dark; --bg: #f3f2ef; --ink: #1d1e22; --mute: #5b5c63; --raised: #e2e1dc }
+@media (prefers-color-scheme: dark) { :root { --bg: #151618; --ink: #f1f0ec; --mute: #b0b2b9; --raised: #303338 } }
+body { margin: 0; min-height: 100dvh; display: grid; place-content: center; gap: 14px; padding: 20px; box-sizing: border-box; background: var(--bg); color: var(--ink); font: 18px/1.4 ui-monospace, monospace; text-align: center }
+h1 { font-size: 22px; margin: 0 }
+p { margin: 0; color: var(--mute) }
+strong { font-size: 44px; letter-spacing: 10px; margin-right: -10px }
+a { display: block; padding: 14px 20px; background: var(--raised); color: var(--ink); text-decoration: none }
+a[hidden] { display: none }
+a.main { background: var(--ink); color: var(--bg) }
+</style>
+</head>
+<body>
+<h1>Card Saga</h1>
+<p data-en="Room code">Código de la sala</p>
+<strong id="code"></strong>
+<a id="app" class="main" data-en="Open in the app">Abrir en la app</a>
+<a id="web" data-en="Play in the browser">Jugar en el navegador</a>
+<p id="bad" hidden data-en="This link is not complete.">Este enlace está incompleto.</p>
+<script>
+const code = location.pathname.split('/').pop().toUpperCase()
+const valid = /^[A-Z2-9]{4}$/.test(code)
+const android = /Android/i.test(navigator.userAgent)
+if (!navigator.language.startsWith('es')) {
+  document.documentElement.lang = 'en'
+  for (const node of document.querySelectorAll('[data-en]')) node.textContent = node.dataset.en
+}
+const web = `/?c=${code}`
+if (valid && !android) location.replace(web)
+document.getElementById('code').textContent = valid ? code : ''
+document.getElementById('web').href = valid ? web : '/'
+document.getElementById('app').href = `intent://join?s=${encodeURIComponent(location.host)}&c=${code}#Intent;scheme=cardsaga;package=io.github.tletelieru.cardsaga;end`
+document.getElementById('app').hidden = !valid || !android
+document.getElementById('bad').hidden = valid
+</script>
+</body>
+</html>
