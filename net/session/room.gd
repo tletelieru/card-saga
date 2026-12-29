@@ -46,6 +46,7 @@ static func create(game_id: StringName, player_count: int, bot_level: StringName
 	room.game = game_id
 	room.players = player_count
 	room.level = bot_level
+	room.options = GameRegistry.module(game_id).clean_options({})
 	return room
 
 
@@ -77,6 +78,9 @@ static func from_request(request: Dictionary) -> Room:
 		return null
 	var room := create(game_id, count as int, StringName(bots as String))
 	room.turn_seconds = seconds
+	var wanted: Variant = request.get("options")
+	if wanted is Dictionary:
+		room.options = GameRegistry.module(game_id).clean_options(wanted as Dictionary)
 	return room
 
 
@@ -398,6 +402,7 @@ func _configure(fields: Dictionary) -> void:
 		level = StringName(fields["level"] as String)
 	if fields["turn_seconds"] in TURN_OPTIONS:
 		turn_seconds = fields["turn_seconds"]
+	options = GameRegistry.module(game).clean_options(fields["options"] as Dictionary)
 	_broadcast_room()
 
 

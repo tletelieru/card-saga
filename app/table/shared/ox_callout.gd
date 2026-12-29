@@ -10,8 +10,11 @@ static func announce(host: Control, text: String) -> void:
 	callout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	callout.z_index = 2
 	callout.add_child(OxLabel.literal(text, &"OxCall").centered())
+	callout.top_level = true
 	host.add_child(callout)
-	callout.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	callout.reset_size()
+	var middle := host.get_global_rect().get_center() - callout.size / 2.0
+	callout.global_position = middle.round()
 	OxMotion.fade_in(callout, OxMotion.QUICK)
 	await OxMotion.pause(callout, SECONDS)
 	if not is_instance_valid(callout):

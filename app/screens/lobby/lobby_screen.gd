@@ -117,6 +117,9 @@ func _fill() -> void:
 	_summary.text = tr("TABLE_SUMMARY").format(
 		{"players": room["players"], "level": tr(LEVEL_KEYS[_level]), "time": tr(TIME_KEYS[_time])}
 	)
+	var rules := OxGameOptions.describe(game, room["options"] as Dictionary)
+	if not rules.is_empty():
+		_summary.text += "\n" + rules
 	var creator := Lobby.client.is_creator()
 	_options.disabled = not creator or room["continuing"]
 	if creator:
@@ -204,13 +207,19 @@ func _ask_options() -> void:
 	)
 	content.add_child(OxLabel.create("TURN_TIME"))
 	content.add_child(OxSegmented.create(TIME_KEYS, _time, func(index: int) -> void: _time = index))
+	var rules := (Lobby.client.room["options"] as Dictionary).duplicate()
+	if not rules.is_empty():
+		content.add_child(OxGameOptions.create(game, rules))
 	var done := OxButton.create("SAVE", Callable(), OxButton.Kind.PRIMARY)
 	done.name = "save"
 	var dialog := OxDialog.with_content("CHANGE_SETUP", content, [done])
 	dialog.action.connect(
 		func(_id: StringName) -> void:
 			Lobby.client.configure(
-				_counts()[_players] as int, GameModule.LEVELS[_level], Room.TURN_OPTIONS[_time]
+				_counts()[_players] as int,
+				GameModule.LEVELS[_level],
+				Room.TURN_OPTIONS[_time],
+				rules
 			)
 	)
 	add_child(dialog)

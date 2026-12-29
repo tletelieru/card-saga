@@ -113,13 +113,15 @@ func set_ready(value: bool) -> void:
 	_send(Message.READY, {"value": value})
 
 
-func configure(players: int, level: StringName, turn_seconds: int) -> void:
+func configure(
+	players: int, level: StringName, turn_seconds: int, options: Dictionary = room["options"]
+) -> void:
 	_send(
 		Message.CONFIGURE,
 		{
 			"players": players,
 			"level": String(level),
-			"options": room["options"],
+			"options": options,
 			"turn_seconds": turn_seconds,
 		}
 	)

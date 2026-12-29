@@ -7,6 +7,7 @@ static var _modules: Dictionary[StringName, GameModule] = {
 	&"escoba": EscobaModule.new(),
 	&"tele": TeleModule.new(),
 	&"carioca": CariocaModule.new(),
+	&"one": OneModule.new(),
 }
 
 

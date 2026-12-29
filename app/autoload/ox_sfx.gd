@@ -2,7 +2,7 @@ extends Node
 
 const VOICES := 4
 const EFFECTS: Array[StringName] = [
-	&"tick", &"card", &"draw", &"knock", &"sweep", &"chime", &"win", &"lose"
+	&"tick", &"card", &"draw", &"knock", &"sweep", &"chime", &"one", &"win", &"lose"
 ]
 const TURN_MS := 20
 const KNOCK_MS := 60

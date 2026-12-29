@@ -8,7 +8,7 @@ var _hand := OxOpponentHand.new()
 
 static func for_player(player_name: String) -> OxSeatBadge:
 	var badge := OxSeatBadge.new()
-	badge._name.text = player_name
+	badge._name.shrink_to_fit(player_name)
 	return badge
 
 

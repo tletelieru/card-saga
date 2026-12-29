@@ -10,6 +10,7 @@ var _players := 0
 var _level := 1
 var _hints := false
 var _options: PackedInt32Array
+var _rules: Dictionary = {}
 var _hints_toggle: OxToggle
 var _time := 1
 var _time_picker: OxSegmented
@@ -50,6 +51,8 @@ func _build() -> void:
 	)
 	box.content.add_child(_hints_toggle)
 	body.add_child(box)
+	if not _rules.is_empty():
+		body.add_child(OxGameOptions.create(game, _rules))
 	var note := OxPanel.create()
 	note.content.add_child(OxLabel.create("SETUP_%s" % key, &"OxMuted", true))
 	body.add_child(note)
@@ -64,6 +67,7 @@ func _build() -> void:
 func _load_choices() -> void:
 	var all: Dictionary = Settings.value(&"setups")
 	var saved: Variant = all.get(String(game))
+	_rules = GameRegistry.module(game).clean_options({})
 	if not saved is Array or (saved as Array).size() < 3:
 		return
 	_players = clampi(int(saved[0]), 0, _options.size() - 1)
@@ -71,11 +75,13 @@ func _load_choices() -> void:
 	_hints = bool(saved[2])
 	if (saved as Array).size() > 3:
 		_time = clampi(int(saved[3]), 0, TIME_KEYS.size() - 1)
+	if (saved as Array).size() > 4 and saved[4] is Dictionary:
+		_rules = GameRegistry.module(game).clean_options(saved[4] as Dictionary)
 
 
 func _save_choices() -> void:
 	var all := (Settings.value(&"setups") as Dictionary).duplicate()
-	all[String(game)] = [_players, _level, _hints, _time]
+	all[String(game)] = [_players, _level, _hints, _time, _rules.duplicate()]
 	Settings.update(&"setups", all)
 
 
@@ -143,14 +149,14 @@ func _start() -> void:
 	if Router.mode == &"local":
 		SavedMatch.clear()
 		var error := Lobby.create_table(
-			game, _options[_players], GameModule.LEVELS[_level], Room.TURN_OPTIONS[_time]
+			game, _options[_players], GameModule.LEVELS[_level], Room.TURN_OPTIONS[_time], _rules
 		)
 		if error == OK:
 			Router.open_lobby()
 		else:
 			OxToast.show_in(self, "TABLE_FAILED")
 		return
-	Session.start(game, _options[_players], GameModule.LEVELS[_level], _hints)
+	Session.start(game, _options[_players], GameModule.LEVELS[_level], _hints, -1, _rules)
 	Router.open_table()
 
 
@@ -163,7 +169,7 @@ func _create_online() -> void:
 		Lobby.room_changed.connect(_on_created)
 	_flow.wait("CREATING_ROOM")
 	Lobby.create_online(
-		game, _options[_players], GameModule.LEVELS[_level], Room.TURN_OPTIONS[_time]
+		game, _options[_players], GameModule.LEVELS[_level], Room.TURN_OPTIONS[_time], _rules
 	)
 
 

@@ -4,6 +4,8 @@ extends BaseButton
 signal drag_started
 signal dropped
 
+enum Deck { SPANISH, FRENCH, ONE }
+
 const SMALL := Vector2(34, 48)
 const NORMAL := Vector2(56, 80)
 const DRAG_FROM := 8.0
@@ -15,9 +17,11 @@ const RANKS: Dictionary[int, String] = {
 const LETTERS: Dictionary[int, String] = {1: "A", 11: "J", 12: "Q", 13: "K"}
 const SPANISH: Array[StringName] = [&"oros", &"copas", &"espadas", &"bastos"]
 const FRENCH: Array[StringName] = [&"clubs", &"diamonds", &"hearts", &"spades"]
-const FRENCH_GAMES: Array[StringName] = [&"trebol", &"carioca", &"tele"]
+const DECKS: Dictionary[StringName, Deck] = {
+	&"trebol": Deck.FRENCH, &"carioca": Deck.FRENCH, &"tele": Deck.FRENCH, &"one": Deck.ONE
+}
 
-static var french := false
+static var deck := Deck.SPANISH
 
 var card := 0:
 	set(value):
@@ -43,6 +47,7 @@ var dimmed := false:
 var dragging := false
 var draggable := true
 var _pressed_at := Vector2.INF
+var _deck := deck
 
 
 static func create(
@@ -65,11 +70,11 @@ static func back(card_size: Vector2 = NORMAL) -> OxCard:
 
 
 static func use_deck_of(game: StringName) -> void:
-	french = game in FRENCH_GAMES
+	deck = DECKS.get(game, Deck.SPANISH)
 
 
 static func is_joker(card_code: int) -> bool:
-	return FrenchDeck.is_joker(card_code)
+	return deck != Deck.ONE and FrenchDeck.is_joker(card_code)
 
 
 static func suit_key(suit: int) -> String:
@@ -77,22 +82,25 @@ static func suit_key(suit: int) -> String:
 
 
 static func shape_of(suit: int) -> StringName:
-	return FRENCH[suit] if french else SPANISH[suit]
+	return FRENCH[suit] if deck == Deck.FRENCH else SPANISH[suit]
 
 
 static func color_of(suit: int) -> Color:
-	return Tokens.FRENCH_SUITS[suit] if french else Tokens.SPANISH_SUITS[suit]
+	return Tokens.FRENCH_SUITS[suit] if deck == Deck.FRENCH else Tokens.SPANISH_SUITS[suit]
 
 
 static func label_of(rank: int) -> String:
-	return LETTERS.get(rank, str(rank)) if french else str(rank)
+	return LETTERS.get(rank, str(rank)) if deck == Deck.FRENCH else str(rank)
 
 
 static func describe(card_code: int) -> String:
+	if deck == Deck.ONE:
+		return OxOneFace.describe(card_code)
 	if is_joker(card_code):
 		return TranslationServer.translate("CARD_JOKER")
 	var rank := CardCode.rank(card_code)
-	var name_key: String = LETTERS.get(rank, str(rank)) if french else RANKS.get(rank, str(rank))
+	var names := LETTERS if deck == Deck.FRENCH else RANKS
+	var name_key: String = names.get(rank, str(rank))
 	return (
 		TranslationServer
 		. translate("CARD_NAME")
@@ -144,7 +152,7 @@ func _draw() -> void:
 	var inside := full.grow(-pixel * (1.5 if framed else 1.0))
 	draw_stepped(self, inside, pixel, 1, Tokens.CARD[&"face"])
 	if face_up:
-		_draw_face(pixel)
+		_draw_face(pixel, inside)
 	else:
 		draw_stripes(self, full.grow(-pixel * 2.0), get_theme_color(&"accent", ThemeBuilder.TYPE))
 	if dimmed:
@@ -172,8 +180,11 @@ func _edge_color() -> Color:
 	return Tokens.CARD[&"best"] if best else Tokens.CARD[&"edge"]
 
 
-func _draw_face(pixel: float) -> void:
-	if is_joker(card):
+func _draw_face(pixel: float, inside: Rect2) -> void:
+	if _deck == Deck.ONE:
+		OxOneFace.draw(self, card, inside.grow(-pixel * 0.7), pixel)
+		return
+	if FrenchDeck.is_joker(card):
 		_draw_joker(pixel)
 		return
 	var suit := CardCode.suit(card)

@@ -70,9 +70,12 @@ func link() -> JoinLink:
 	return JoinLink.create(hosts, _port, client.code)
 
 
-func create_table(game: StringName, players: int, level: StringName, turn_seconds: int) -> Error:
+func create_table(
+	game: StringName, players: int, level: StringName, turn_seconds: int, options: Dictionary = {}
+) -> Error:
 	var room := Room.create(game, players, level)
 	room.turn_seconds = turn_seconds
+	room.options = GameRegistry.module(game).clean_options(options)
 	return _open(room, "")
 
 
@@ -92,12 +95,15 @@ func join(hosts: Array[String], port: int, code: String, token: String = "") -> 
 	_use(RoomClient.create(openers, code, Settings.text(&"player_name"), token))
 
 
-func create_online(game: StringName, players: int, level: StringName, turn_seconds: int) -> void:
+func create_online(
+	game: StringName, players: int, level: StringName, turn_seconds: int, options: Dictionary = {}
+) -> void:
 	var request := {
 		"game": String(game),
 		"players": players,
 		"level": String(level),
 		"turn_seconds": turn_seconds,
+		"options": options,
 	}
 	_go_online("", "", request)
 

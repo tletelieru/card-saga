@@ -77,6 +77,55 @@ func test_two_people_blow_at_once_and_one_wins() -> void:
 	fail("Nothing could be blown")
 
 
+func test_two_people_catch_at_once_and_one_wins() -> void:
+	var table := RoomTable.create(3, "ABCD", &"one")
+	for person: String in ["Ana", "Nico", "Roc"]:
+		table.enter(person).set_ready(true)
+	table.run(200)
+	table.clients[0].start()
+	table.run(200)
+	var state := table.room.host.get(&"_state") as OneState
+	var card := CardCode.make(OneDeck.Hue.RED, 3)
+	state.turn = 1
+	state.choosing = false
+	state.pending = 0
+	state.hue = OneDeck.Hue.RED
+	state.hands[1] = PackedInt32Array([card, CardCode.make(OneDeck.Hue.BLUE, 5)])
+	table.room.host.publish()
+	table.run(200)
+	table.clients[1].submit({"type": &"play", "card": card})
+	table.run(200)
+	assert_int(table.clients[0].view["exposed"]).is_equal(1)
+	var before := table.room.host.seq
+	table.clients[0].submit({"type": &"catch"})
+	table.clients[2].submit({"type": &"catch"})
+	table.run(200)
+	assert_int(table.room.host.seq).is_equal(before + 1)
+	assert_int(table.log.size()).is_equal(1)
+	assert_int((table.clients[1].view["hand"] as PackedInt32Array).size()).is_equal(2)
+
+
+func test_house_rules_reach_everyone_and_are_cleaned() -> void:
+	var table := RoomTable.create(3, "ABCD", &"one")
+	var first := table.enter("Ana")
+	var second := table.enter("Nico")
+	assert_int(second.room["options"][OneRules.TARGET]).is_equal(500)
+	var chosen := {OneRules.TARGET: 200, OneRules.STACKING: false, OneRules.DRAW_TO_PLAY: true}
+	first.configure(3, &"easy", 45, chosen)
+	table.run(200)
+	assert_dict(second.room["options"]).is_equal(chosen)
+	first.configure(3, &"easy", 45, {OneRules.TARGET: 1, "other": 9})
+	table.run(200)
+	assert_dict(table.room.options).is_equal(OneModule.new().clean_options({}))
+	first.configure(3, &"easy", 45, chosen)
+	first.set_ready(true)
+	second.set_ready(true)
+	table.run(200)
+	first.start()
+	table.run(200)
+	assert_dict(second.view["rules"]).is_equal(chosen)
+
+
 func test_each_person_only_gets_their_own_view() -> void:
 	var table := _playing(3, ["Ana", "Nico", "Roc"])
 	for index in 3:

@@ -15,6 +15,7 @@ const TRACKS: Dictionary[StringName, Dictionary] = {
 	&"escoba": {&"setup": "escoba/intro", &"match": "escoba/match", &"special": "escoba/final"},
 	&"tele": {&"setup": "tele/intro", &"match": "tele/table", &"special": "tele/tense"},
 	&"carioca": {&"setup": "carioca/intro", &"match": "carioca/round", &"special": "carioca/royal"},
+	&"one": {&"setup": "one/intro", &"match": "one/match", &"special": "one/final"},
 }
 
 

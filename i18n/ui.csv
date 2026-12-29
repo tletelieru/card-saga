@@ -453,3 +453,63 @@ MOVE_ADD_YOU,Agregaste {card},You added {card}
 NO_CARDS_LEFT,Sin cartas,No cards left
 LOW_WINS,Gana el menor total después de las {rounds} rondas.,The lowest total after {rounds} rounds wins.
 PART_CLOSED,Rondas cerradas,Rounds closed
+SETUP_ONE,Junta colores y números y quédate sin cartas. Avisa con ONE cuando te quede una.,Match colors and numbers and empty your hand. Call ONE when you have one card left.
+HINTS_ONE,Solo en fácil: marca qué cartas puedes jugar y avisa si olvidas decir ONE,Easy only: marks the cards you can play and warns if you forget to call ONE
+RULES_ONE,Reglas de ONE,ONE rules
+RULES_CARDS,Cartas,Cards
+OPTION_ONE_TARGET,Puntos para ganar,Points to win
+OPTION_ONE_STACKING,Acumular +2 y +4,Stack +2 and +4
+OPTION_ONE_STACKING_HINT,"Un +2 se responde con otro +2 o un +4, y el siguiente saca el total","Answer a +2 with a +2 or +4, and the next player takes the total"
+OPTION_ONE_DRAW_TO_PLAY,Sacar hasta poder jugar,Draw until you can play
+OPTION_ONE_DRAW_TO_PLAY_HINT,"Cada vez que sacas, sigues hasta que te toca una carta que calza","Each time you draw, you keep going until a card fits"
+RESUME_ONE,"Ronda {round}, contra {bots} bots","Round {round}, against {bots} bots"
+HUE_RED,rojo,red
+HUE_YELLOW,amarillo,yellow
+HUE_GREEN,verde,green
+HUE_BLUE,azul,blue
+FACE_SKIP,Salto,Skip
+FACE_REVERSE,Reversa,Reverse
+CARD_HUED,{face} {color},{color} {face}
+CARD_WILD,Comodín,Wild
+CARD_WILD_FOUR,Comodín +4,Wild +4
+COLOR_IS,Color: {color},Color: {color}
+DIRECTION_RIGHT,Sentido: derecha,Direction: right
+DIRECTION_LEFT,Sentido: izquierda,Direction: left
+CHOOSE_COLOR,Elige un color,Choose a color
+CALL_ONE,ONE,ONE
+CATCH,Pillar,Catch
+PLAY_OR_DRAW,"Juega una carta, o toca el mazo dos veces para sacar.","Play a card, or tap the deck twice to draw."
+TAKE_PENDING,Toca el mazo dos veces para sacar {number} y luego juega.,"Tap the deck twice to take {number}, then play."
+STACK_OR_TAKE,"Responde con un +2 o +4, o toca el mazo dos veces para sacar {number}.","Answer with a +2 or +4, or tap the deck twice to take {number}."
+CHOOSE_FIRST_COLOR,Toca las botadas para elegir el color inicial.,Tap the discards to choose the starting color.
+NO_MOVES,No tienes jugada ni quedan cartas. Pasas.,No move and no cards to draw. You pass.
+TAP_TO_PLAY,Tócala otra vez para jugarla.,Tap it again to play it.
+NO_MATCH,"No calza en color, número ni símbolo.","It does not match the color, number or symbol."
+TAKE_FIRST,Primero saca las {number} cartas del mazo.,Take the {number} cards from the deck first.
+NO_STACK,Esa no se puede acumular. Saca {number} del mazo.,That one can't be stacked. Take {number} from the deck.
+DECK_EMPTY,No quedan cartas para sacar.,There are no cards left to draw.
+ONE_LATER,ONE se dice al jugar tu penúltima carta.,Call ONE when you play your second-to-last card.
+ONE_SAID,Dijiste ONE. Ahora juega.,You called ONE. Now play.
+SAY_ONE,¡Te queda una carta! Di ONE.,You have one card left! Call ONE.
+NOBODY_FORGOT,Nadie olvidó decir ONE.,Nobody forgot to call ONE.
+DECK_PENDING,Sacar {number},Take {number}
+SAID_ONE,¡ONE!,ONE!
+CALL_CAUGHT,¡{name} pilló a {other}!,{name} caught {other}!
+CALL_CAUGHT_YOU,¡Pillaste a {other}!,You caught {other}!
+CALL_CAUGHT_ME,¡{name} te pilló!,{name} caught you!
+MOVE_PLAY_ONE,{name} jugó {card},{name} played {card}
+MOVE_PLAY_ONE_YOU,Jugaste {card},You played {card}
+MOVE_PLAY_WILD,{name} jugó {card} y eligió {color},{name} played {card} and chose {color}
+MOVE_PLAY_WILD_YOU,Jugaste {card} y elegiste {color},You played {card} and chose {color}
+MOVE_DRAW_MANY,{name} sacó {number},{name} drew {number}
+MOVE_DRAW_MANY_YOU,Sacaste {number},You drew {number}
+MOVE_PASS_ONE,{name} pasó,{name} passed
+MOVE_PASS_ONE_YOU,Pasaste,You passed
+MOVE_ONE,{name} dijo ONE,{name} called ONE
+MOVE_ONE_YOU,Dijiste ONE,You called ONE
+MOVE_CHOOSE,{name} eligió {color},{name} chose {color}
+MOVE_CHOOSE_YOU,Elegiste {color},You chose {color}
+BLOCKED_ROUND,Nadie podía jugar ni sacar. Gana la mano con menos puntos.,Nobody could play or draw. The hand with the fewest points wins.
+HAND_WORTH,Le quedaban {points},{points} left in hand
+HAND_WORTH_YOU,Te quedaban {points},{points} left in hand
+PART_ROUNDS,Rondas ganadas,Rounds won

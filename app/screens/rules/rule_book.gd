@@ -219,13 +219,64 @@ const CARIOCA: Array[Dictionary] = [
 		]
 	},
 ]
+const ONE: Array[Dictionary] = [
+	{
+		"tab": "RULES_BASE",
+		"rules":
+		[
+			["RULE_ONE_DECK", "R7 Y4 G9 B2 W W4"],
+			["RULE_ONE_DEAL", ""],
+			["RULE_ONE_START", "W4"],
+			["RULE_ONE_RESHUFFLE", ""],
+		]
+	},
+	{
+		"tab": "RULES_TURN",
+		"rules":
+		[
+			["RULE_ONE_MATCH", "R7 > R2 | B7 | W"],
+			["RULE_ONE_DRAW", ""],
+			["RULE_ONE_CALL", ""],
+			["RULE_ONE_CATCH", ""],
+		]
+	},
+	{
+		"tab": "RULES_CARDS",
+		"rules":
+		[
+			["RULE_ONE_SKIP", "RS"],
+			["RULE_ONE_REVERSE", "BR"],
+			["RULE_ONE_TWO", "G+"],
+			["RULE_ONE_WILD", "W W4"],
+			["RULE_ONE_FIRST", "BS YR W"],
+		]
+	},
+	{
+		"tab": "RULES_POINTS",
+		"rules":
+		[
+			["RULE_ONE_POINTS", "R7 =7 BS =20 W4 =50"],
+			["RULE_ONE_GOAL", ""],
+			["RULE_ONE_HOUSE", "R+ B+ W4"],
+			["RULE_ONE_BLOCKED", ""],
+		]
+	},
+]
 const BOOKS: Dictionary[StringName, Array] = {
-	&"brisca": BRISCA, &"escoba": ESCOBA, &"trebol": TREBOL, &"tele": TELE, &"carioca": CARIOCA
+	&"brisca": BRISCA,
+	&"escoba": ESCOBA,
+	&"trebol": TREBOL,
+	&"tele": TELE,
+	&"carioca": CARIOCA,
+	&"one": ONE,
 }
 const WORDS: Dictionary[String, String] = {">": "RULE_THEN", "=": "RULE_WINS", "|": "RULE_OR"}
 const SUITS := "oceb"
 const FRENCH_SUITS := "TDHP"
 const JOKER := "JK"
+const ONE_HUES := "RYGB"
+const ONE_WILDS := {"W": OneDeck.WILD, "W4": OneDeck.DRAW_FOUR}
+const ONE_ACTIONS := {"S": OneDeck.SKIP, "R": OneDeck.REVERSE, "+": OneDeck.DRAW_TWO}
 const LETTERS := {"A": 1, "J": 11, "Q": 12, "K": 13}
 
 
@@ -238,7 +289,7 @@ static func are_sets(game: StringName) -> bool:
 
 
 static func is_card(code: String) -> bool:
-	if code == JOKER:
+	if code == JOKER or _is_one(code):
 		return true
 	var rank := code.left(-1)
 	if code.right(1) in FRENCH_SUITS:
@@ -247,6 +298,8 @@ static func is_card(code: String) -> bool:
 
 
 static func parse(code: String) -> int:
+	if _is_one(code):
+		return _parse_one(code)
 	if code == JOKER:
 		return CardCode.make(FrenchDeck.JOKER, 0)
 	var rank := code.left(-1)
@@ -254,3 +307,18 @@ static func parse(code: String) -> int:
 		var number: int = LETTERS.get(rank, int(rank))
 		return CardCode.make(FRENCH_SUITS.find(code.right(1)), number)
 	return CardCode.make(SUITS.find(code.right(1)), int(rank))
+
+
+static func _is_one(code: String) -> bool:
+	if ONE_WILDS.has(code):
+		return true
+	var face := code.substr(1)
+	return code.left(1) in ONE_HUES and (ONE_ACTIONS.has(face) or face.is_valid_int())
+
+
+static func _parse_one(code: String) -> int:
+	if ONE_WILDS.has(code):
+		return CardCode.make(OneDeck.WILD_SUIT, ONE_WILDS[code] as int)
+	var face := code.substr(1)
+	var rank: int = ONE_ACTIONS.get(face, int(face))
+	return CardCode.make(ONE_HUES.find(code.left(1)), rank)

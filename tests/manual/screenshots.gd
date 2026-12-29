@@ -68,6 +68,17 @@ const SHOTS: Array[Array] = [
 	[&"result", PHONE, {&"game": &"carioca", &"bots": true}, 9999],
 	[&"rules", PHONE, {&"game": &"carioca", &"tab": 1}, 0],
 	[&"carioca_table", PHONE, {&"laying": true, &"bots": true, &"until": 5}, 12],
+	[&"setup", PHONE, {&"game": &"one"}, 0],
+	[&"one_table", PHONE, {&"bots": true}, 9],
+	[&"one_table", PHONE, {&"theme": 2, &"players": 6, &"bots": true}, 24],
+	[&"one_table", SMALL, {&"text_size": 2, &"players": 6}, 40],
+	[&"one_table", WIDE, {&"players": 5, &"bots": true}, 20],
+	[&"one_table", PHONE, {&"round_over": true, &"bots": true}, 9999],
+	[&"one_table", PHONE, {&"color": true, &"bots": true}, 5],
+	[&"result", PHONE, {&"game": &"one", &"bots": true}, 9999],
+	[&"rules", PHONE, {&"game": &"one", &"tab": 1}, 0],
+	[&"rules", PHONE, {&"game": &"one", &"tab": 2}, 0],
+	[&"lobby", PHONE, {&"game": &"one"}, 0],
 ]
 
 var _action_id := 0
@@ -122,6 +133,8 @@ func _run() -> void:
 			screen.call(&"_show_scores")
 		if extra.has(&"laying"):
 			screen.call(&"_on_lay_down")
+		if extra.has(&"color"):
+			screen.call(&"_open_starting_picker")
 		if extra.has(&"tab"):
 			screen.call(&"_fill", extra[&"tab"])
 		if extra.has(&"pick"):
@@ -202,6 +215,8 @@ func _play(session: Node, game: StringName, extra: Dictionary, moves: int) -> vo
 			session.call(&"submit", {"type": &"next"})
 			continue
 		var legal: Array[Dictionary] = view["legal"]
+		if game == &"one" and view["turn"] != 0:
+			legal = []
 		if view.get("round", 1) < extra.get(&"until", 1):
 			from = host.get(&"seq")
 		if done - from >= moves and not legal.is_empty():

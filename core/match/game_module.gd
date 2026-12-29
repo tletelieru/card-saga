@@ -30,6 +30,19 @@ func next_round(state: GameState) -> GameState:
 	return state
 
 
+func options() -> Array[Dictionary]:
+	return []
+
+
+func clean_options(given: Dictionary) -> Dictionary:
+	var clean := {}
+	for option in options():
+		var values: Array = option["values"]
+		var value: Variant = given.get(option["id"])
+		clean[option["id"]] = value if values.any(is_same.bind(value)) else values[0]
+	return clean
+
+
 func teams(players: int) -> PackedInt32Array:
 	return PackedInt32Array(range(players))
 

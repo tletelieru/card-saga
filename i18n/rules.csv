@@ -105,3 +105,20 @@ RULE_CARIOCA_RESHUFFLE,"Si se acaba el mazo, se revuelven las botadas.","If the 
 RULE_CARIOCA_POINTS,Las cartas que quedan en la mano suman en contra.,Cards left in hand count against you.
 RULE_CARIOCA_VALUES,"Los números valen lo que dicen. J, Q y K valen 10, el As 20 y el comodín 30.","Numbers are worth their value. J, Q and K are 10, the Ace 20 and the joker 30."
 RULE_CARIOCA_TIE,"Si empatan en el menor total, comparten el primer lugar.","If the lowest total is tied, they share first place."
+RULE_ONE_DECK,"108 cartas en rojo, amarillo, verde y azul, más comodines. De 2 a 6 jugadores.","108 cards in red, yellow, green and blue, plus wild cards. 2 to 6 players."
+RULE_ONE_DEAL,A cada jugador le tocan 7 cartas. El primero que se queda sin cartas gana la ronda.,Each player gets 7 cards. The first to empty their hand wins the round.
+RULE_ONE_START,"La primera carta del mazo abre las botadas. Si es un Comodín +4, vuelve al mazo y se revuelve.",The top card of the deck starts the discards. A Wild +4 goes back and the deck is shuffled.
+RULE_ONE_RESHUFFLE,"Cuando se acaba el mazo, las botadas se revuelven y pasan a ser el mazo nuevo.","When the deck runs out, the discards are shuffled into a new deck."
+RULE_ONE_MATCH,"Juegas una carta que coincida con la de arriba en color, número o símbolo, o un comodín.","Play a card that matches the top one by color, number or symbol, or a wild card."
+RULE_ONE_DRAW,"No se pasa. Si no puedes o no quieres jugar, sacas una carta y sigues hasta jugar una.","There is no passing. If you can't or don't want to play, draw a card and keep going until you play one."
+RULE_ONE_CALL,"Aprieta ONE antes de jugar tu penúltima carta. Si lo olvidas, todavía puedes decirlo mientras nadie te pille.","Press ONE before you play your second-to-last card. If you forget, you can still call it until someone catches you."
+RULE_ONE_CATCH,"Si un rival se queda con una carta sin avisar, aprieta Pillar: saca 1.","If a rival is left with one card without calling it, press Catch: they take 1."
+RULE_ONE_SKIP,Salto: el siguiente pierde el turno.,Skip: the next player loses their turn.
+RULE_ONE_REVERSE,Reversa: el turno cambia de sentido. Con 2 jugadores funciona como un Salto.,Reverse: play changes direction. With 2 players it works like a Skip.
+RULE_ONE_TWO,+2: el siguiente saca 2 y luego juega.,+2: the next player takes 2 and then plays.
+RULE_ONE_WILD,Comodín: eliges el color. Comodín +4: eliges el color y el siguiente saca 4 y luego juega.,Wild: you choose the color. Wild +4: you choose the color and the next player takes 4 and then plays.
+RULE_ONE_FIRST,"Si la carta inicial es de acción, afecta al primer jugador. Si es un comodín, el primer jugador elige el color.","If the starting card is an action, it applies to the first player. If it is a wild, the first player chooses the color."
+RULE_ONE_POINTS,"El ganador suma las cartas que quedan en las otras manos: números por su valor, cartas de acción 20, comodines 50.","The winner scores the cards left in the other hands: numbers at face value, action cards 20, wild cards 50."
+RULE_ONE_GOAL,El primero en llegar a 500 gana la partida. Al crear la partida se puede elegir 200.,First to 500 wins the match. You can choose 200 when you create it.
+RULE_ONE_HOUSE,"Reglas de la casa: acumular +2 y +4, y sacar hasta poder jugar. Se eligen al crear la partida.","House rules: stack +2 and +4, and draw until you can play. You choose them when you create the match."
+RULE_ONE_BLOCKED,"Si nadie puede jugar ni sacar, la ronda termina y gana la mano con menos puntos.","If nobody can play or draw, the round ends and the hand with the fewest points wins."

@@ -42,10 +42,10 @@ func show_buttons(shown: bool) -> void:
 
 func set_texts(title: String, subtitle: String) -> void:
 	_title.text = title
-	_subtitle.text = subtitle
+	_subtitle.shrink_to_fit(subtitle)
 
 
-func set_card(card: OxCard) -> void:
+func set_card(card: Control) -> void:
 	for child in _card_box.get_children():
 		child.queue_free()
 	_card_box.custom_minimum_size = OxCard.SMALL

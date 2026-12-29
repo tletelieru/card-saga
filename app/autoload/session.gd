@@ -33,7 +33,12 @@ func game() -> StringName:
 
 
 func start(
-	game_id: StringName, players: int, bot_level: StringName, with_hints: bool, seed_value: int = -1
+	game_id: StringName,
+	players: int,
+	bot_level: StringName,
+	with_hints: bool,
+	seed_value: int = -1,
+	options: Dictionary = {}
 ) -> void:
 	leave()
 	mode = &"bots"
@@ -47,7 +52,9 @@ func start(
 	_host = MatchHost.new()
 	_connect_host()
 	_host.start(
-		MatchConfig.create(game_id, players), seats, randi() if seed_value < 0 else seed_value
+		MatchConfig.create(game_id, players, options),
+		seats,
+		randi() if seed_value < 0 else seed_value
 	)
 
 
@@ -72,7 +79,7 @@ func receive() -> void:
 
 
 func rematch() -> void:
-	start(_host.config.game, _host.config.players, level, hints)
+	start(_host.config.game, _host.config.players, level, hints, -1, _host.config.options)
 
 
 func resume() -> bool:

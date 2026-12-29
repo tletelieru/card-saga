@@ -42,6 +42,13 @@ const FRENCH_SUITS: Array[Color] = [
 	Color("#1c2230"), Color("#c2362f"), Color("#c2362f"), Color("#1c2230")
 ]
 const JOKER := Color("#6b3fa0")
+const ONE_HUES: Array[Color] = [
+	Color("#c2362f"), Color("#f2c230"), Color("#2f7d3a"), Color("#2f5fa8")
+]
+const ONE_INKS: Array[Color] = [
+	Color("#ffffff"), Color("#1c2230"), Color("#ffffff"), Color("#ffffff")
+]
+const ONE_WILD := Color("#1c2230")
 
 const PIXEL := 3
 const GAP := 10
