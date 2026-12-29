@@ -3,6 +3,7 @@ extends OxScreen
 const TOGGLES: Array[StringName] = [
 	&"pixel_font", &"music", &"effects", &"vibration", &"color_symbols", &"reduced_motion"
 ]
+const LETTER_SIDES: Array[float] = [14.0, 21.0, 28.0]
 const WITH_HINT: Array[StringName] = [&"pixel_font", &"color_symbols"]
 
 
@@ -13,7 +14,9 @@ func _build() -> void:
 	player.text_changed.connect(_on_name_changed)
 	body.add_child(player)
 	_choice("THEME", ["THEME_SYSTEM", "THEME_LIGHT", "THEME_DARK"], &"theme")
-	_choice("TEXT_SIZE", ["TEXT_NORMAL", "TEXT_LARGE", "TEXT_HUGE"], &"text_size")
+	_choice("TEXT_SIZE", ["TEXT_NORMAL", "TEXT_LARGE", "TEXT_HUGE"], &"text_size").use_growing_icon(
+		&"letter_a", LETTER_SIDES
+	)
 	var box := OxPanel.create()
 	for key in TOGGLES:
 		if key != TOGGLES[0]:
@@ -33,9 +36,11 @@ func _build() -> void:
 	)
 
 
-func _choice(title: String, options: Array[String], key: StringName) -> void:
+func _choice(title: String, options: Array[String], key: StringName) -> OxSegmented:
 	body.add_child(OxLabel.create(title))
-	body.add_child(OxSegmented.create(options, Settings.index(key), _on_chosen.bind(key)))
+	var choice := OxSegmented.create(options, Settings.index(key), _on_chosen.bind(key))
+	body.add_child(choice)
+	return choice
 
 
 func _on_chosen(index: int, key: StringName) -> void:
