@@ -77,6 +77,18 @@ func _deal_packets() -> PackedInt32Array:
 	return []
 
 
+func _table_deck() -> OxDeckPile:
+	return null
+
+
+func _table_cards(_dealt: Dictionary) -> PackedInt32Array:
+	return []
+
+
+func _deal_table(_cards_to_deal: PackedInt32Array) -> void:
+	pass
+
+
 func _play_change(_before: Dictionary, _after: Dictionary) -> void:
 	pass
 
@@ -282,6 +294,10 @@ func _resized() -> void:
 
 
 func _most_cards() -> int:
+	return _cards_each()
+
+
+func _cards_each() -> int:
 	var total := 0
 	for packet in _deal_packets():
 		total += packet
@@ -306,6 +322,12 @@ func _deal(dealt: Dictionary) -> void:
 	set_status(tr("DEALING").format({"name": seat_name(dealt["dealer"] as int)}))
 	for seat in _badges:
 		_badges[seat].set_count(0)
+	var on_table := _table_cards(dealt)
+	var fixed := _table_deck()
+	var deck := _passing_deck() if fixed == null else fixed
+	var hands := _cards_each() * (dealt["players"] as int)
+	deck.count = dealt.get("deck_count", 0) + hands + on_table.size()
+	await get_tree().process_frame
 	var dealing := OxDealAnimation.new()
 	add_child(dealing)
 	var anchors: Array[Vector2] = []
@@ -319,11 +341,22 @@ func _deal(dealt: Dictionary) -> void:
 			else:
 				_badges[seat].set_count(count)
 	)
-	var origin := area.get_global_rect().get_center()
-	await dealing.run(dealt["leader"] as int, _deal_packets(), anchors, origin)
+	await dealing.run(dealt["leader"] as int, _deal_packets(), anchors, deck)
 	dealing.queue_free()
 	hand.sort(_sorter())
+	await _deal_table(on_table)
+	if fixed == null:
+		deck.queue_free()
 	_set_busy(false)
+
+
+func _passing_deck() -> OxDeckPile:
+	var deck := OxDeckPile.new()
+	layer.add_child(deck)
+	deck.fit(area.size.y)
+	deck.size = deck.custom_minimum_size
+	deck.global_position = (area.get_global_rect().get_center() - deck.size / 2.0).round()
+	return deck
 
 
 func _set_busy(busy: bool) -> void:
@@ -381,6 +414,7 @@ func _drain() -> void:
 func _start_round(next: Dictionary) -> void:
 	_close_round()
 	_clear_area()
+	OxMusic.play(TrackMap.track(game, _music_part(next)), true)
 	hand.set_cards(PackedInt32Array(), _sorter())
 	await _deal(next)
 
@@ -397,7 +431,6 @@ func _show_round() -> void:
 		return
 	if is_instance_valid(_round_dialog):
 		return
-	OxSfx.play(&"win" if _won_round() else &"lose")
 	_open_round("NEXT_ROUND", func() -> void: Session.submit({"type": MatchHost.NEXT}))
 
 
@@ -412,6 +445,10 @@ func _open_round(key: String, continued: Callable) -> void:
 	_round_dialog.locked = true
 	_round_dialog.action.connect(func(_id: StringName) -> void: continued.call())
 	add_child(_round_dialog)
+	var won := _won_round()
+	_round_dialog.show_outcome(won)
+	OxSfx.play(&"win" if won else &"lose")
+	OxMusic.play(TrackMap.outcome(won), true)
 
 
 func _waiting_text() -> String:
@@ -439,7 +476,8 @@ func _refresh() -> void:
 		set_status(tr("TURN_OF").format({"name": seat_name(view["turn"] as int)}))
 		_timed = true
 	_show_time()
-	OxMusic.play(TrackMap.track(game, _music_part(view)))
+	if playing:
+		OxMusic.play(TrackMap.track(game, _music_part(view)))
 	_render()
 	_fill_side()
 

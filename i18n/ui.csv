@@ -285,7 +285,7 @@ TAKE,Tomar,Take
 DROP,Botar,Drop
 BLOW,Soplar,Blow
 REAL,Real,Real
-ESCOBA_HAND,"Mano {round}, mazo {deck}","Hand {round}, deck {deck}"
+ESCOBA_HAND,Mano {round},Hand {round}
 HAND_TITLE,Mano,Hand
 HAND_LIVE,En juego,In play
 HAND_OVER,Fin de la mano {round},Hand {round} is over
@@ -369,6 +369,7 @@ RULES_TURN,Turno,Turn
 GO_OUT,Bajarse,Go out
 DISCARD,Botar,Discard
 DECK_LEFT,Mazo {number},Deck {number}
+TAKEN,Pozo {number},Pile {number}
 DISCARDS,Botadas,Discards
 TRUMP_PILE,Triunfo,Trump
 MIRROR_PILE,Espejo,Mirror

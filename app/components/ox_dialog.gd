@@ -6,10 +6,15 @@ signal action(id: StringName)
 const MAX_WIDTH := 400.0
 
 const TITLE_AND_BUTTONS := 190.0
+const CROWN := 36.0
+const RISE := 90.0
+const SHAKE := 12.0
 
 var locked := false
 var _box := OxPanel.create()
 var _body: Control
+var _center := CenterContainer.new()
+var _title := HBoxContainer.new()
 var _scroll := ScrollContainer.new()
 
 
@@ -19,7 +24,8 @@ static func create(title: String, body: String, actions: Array[OxButton]) -> OxD
 
 static func with_content(title: String, body: Control, actions: Array[OxButton]) -> OxDialog:
 	var dialog := OxDialog.new()
-	dialog._box.content.add_child(OxLabel.create(title, &"OxTitle", true))
+	dialog._title.add_child(OxLabel.create(title, &"OxTitle", true))
+	dialog._box.content.add_child(dialog._title)
 	dialog._body = body
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dialog._scroll.add_child(body)
@@ -34,11 +40,21 @@ func _init() -> void:
 	theme_type_variation = &"OxScrim"
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.add_child(_box)
-	add_child(center)
+	_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_center.add_child(_box)
+	add_child(_center)
 	resized.connect(_fit)
+
+
+func show_outcome(won: bool) -> void:
+	_title.add_child(OxIcon.create(&"crown", CROWN, &"gold" if won else &"mute"))
+	var outcome := OxOutcome.create(won)
+	add_child(outcome)
+	if won:
+		OxMotion.rise(_center, RISE)
+	else:
+		move_child(outcome, 0)
+		OxMotion.shake(_center, SHAKE)
 
 
 func _ready() -> void:

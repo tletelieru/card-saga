@@ -42,13 +42,13 @@ func _process(delta: float) -> void:
 			_players[1 - _active].stop()
 
 
-func play(track_id: String) -> void:
+func play(track_id: String, at_once: bool = false) -> void:
 	if track_id == track:
 		return
 	track = track_id
 	if not Settings.flag(&"music"):
 		return
-	if _players[_active].playing:
+	if _players[_active].playing and not at_once:
 		_pending = track_id
 	else:
 		_start(track_id)

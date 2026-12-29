@@ -61,3 +61,7 @@ func reactions(_state: GameState, _seat: int) -> Array[Dictionary]:
 
 func reaction_window_ms(_state: GameState) -> int:
 	return 0
+
+
+func easy_reaction_pace() -> float:
+	return 1.0

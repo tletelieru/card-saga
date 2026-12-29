@@ -4,6 +4,8 @@ const FINAL_FROM := EscobaRules.MATCH_POINTS - 3
 
 var take_hold := 0.9
 var _cards := OxTableCards.new()
+var _deck := OxDeckPile.new()
+var _taken := OxDeckPile.new()
 var _take: OxButton
 var _drop: OxButton
 var _blow: OxButton
@@ -14,7 +16,43 @@ var _lost_blow := false
 
 func _build_area() -> Control:
 	_cards.chosen_changed.connect(_on_choice)
-	return _cards
+	_deck.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_taken.label_key = "TAKEN"
+	_taken.pressed.connect(_show_taken)
+	_show_piles(view)
+	var split := OxSplit.new()
+	split.add_child(_cards)
+	split.add_child(OxPileRow.create([_deck, _taken]))
+	return split
+
+
+func _table_deck() -> OxDeckPile:
+	return _deck
+
+
+func _table_cards(dealt: Dictionary) -> PackedInt32Array:
+	return EscobaRules.without(dealt["table"] as PackedInt32Array, _cards.cards())
+
+
+func _deal_table(cards: PackedInt32Array) -> void:
+	for card in cards:
+		_deck.count -= 1
+		OxSfx.play(&"draw")
+		await _cards.add(card, _deck.center())
+
+
+func _show_piles(state: Dictionary) -> void:
+	_deck.count = state["deck_count"]
+	_taken.count = _taken_cards(state).size()
+
+
+func _taken_cards(state: Dictionary) -> PackedInt32Array:
+	var piles: Array = state["piles"]
+	var cards := PackedInt32Array()
+	for seat in piles.size():
+		if _team(seat) == _my_team():
+			cards.append_array(piles[seat]["cards"] as PackedInt32Array)
+	return cards
 
 
 func _build_actions() -> void:
@@ -39,6 +77,7 @@ func _sorter() -> Callable:
 
 func _clear_area() -> void:
 	_cards.set_cards(PackedInt32Array())
+	_taken.count = 0
 
 
 func _play_change(before: Dictionary, after: Dictionary) -> void:
@@ -109,14 +148,18 @@ func _take_away(
 		await OxMotion.pause(self, take_hold)
 	else:
 		await OxCallout.announce(area, tr(call))
-	await _cards.collect(cards, anchor(move["seat"] as int))
+	var seat: int = move["seat"]
+	if _team(seat) != _my_team():
+		await _cards.collect(cards, anchor(seat))
+		return
+	await _cards.collect(cards, _taken.center())
+	_taken.count += cards.size()
 
 
 func _render() -> void:
-	header.set_texts(
-		tr("ESCOBA_HAND").format({"round": view["round"], "deck": view["deck_count"]}), _totals()
-	)
+	header.set_texts(tr("ESCOBA_HAND").format({"round": view["round"]}), _totals())
 	_cards.set_cards(view["table"] as PackedInt32Array)
+	_show_piles(view)
 	_cards.mark(PackedInt32Array())
 	_lost_blow = false
 	_warned = -1
@@ -329,16 +372,27 @@ func _score_note() -> String:
 
 
 func _score_extra(content: VBoxContainer) -> void:
-	content.add_child(OxLabel.create("MY_PILE_PAIR" if view["players"] == 4 else "MY_PILE"))
+	content.add_child(OxLabel.create(_taken_title()))
+	_add_taken(content)
+
+
+func _taken_title() -> String:
+	return "MY_PILE_PAIR" if view["players"] == 4 else "MY_PILE"
+
+
+func _show_taken() -> void:
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override(&"separation", Tokens.GAP)
+	_add_taken(content)
+	show_panel(_taken_title(), content)
+
+
+func _add_taken(content: VBoxContainer) -> void:
 	var tally := _tallies()[_my_team()]
 	var head: Array[String] = ["COUNT_CARDS", "COUNT_OROS", "COUNT_SEVENS", "COUNT_ESCOBAS"]
 	var counts := [tally["cards"], tally["oros"], tally["sevens"], tally["escobas"]]
 	content.add_child(OxScoreTable.create(head, [counts]))
-	var piles: Array = view["piles"]
-	var cards := PackedInt32Array()
-	for seat in piles.size():
-		if _team(seat) == _my_team():
-			cards.append_array(piles[seat]["cards"] as PackedInt32Array)
+	var cards := _taken_cards(view)
 	if cards.is_empty():
 		content.add_child(OxLabel.create("PILE_EMPTY", &"OxMuted", true))
 		return

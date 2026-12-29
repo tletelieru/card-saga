@@ -2,6 +2,8 @@ class_name TrackMap
 extends RefCounted
 
 const HOME := "hub/theme"
+const WON := "hub/won"
+const LOST := "hub/lost"
 const TRACKS: Dictionary[StringName, Dictionary] = {
 	&"trebol":
 	{
@@ -25,8 +27,12 @@ static func track(game: StringName, part: StringName) -> String:
 	return TRACKS[game][part]
 
 
+static func outcome(won: bool) -> String:
+	return WON if won else LOST
+
+
 static func all() -> Array[String]:
-	var tracks: Array[String] = [HOME]
+	var tracks: Array[String] = [HOME, WON, LOST]
 	for game in TRACKS:
 		for part: StringName in TRACKS[game]:
 			tracks.append(TRACKS[game][part] as String)

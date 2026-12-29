@@ -58,7 +58,8 @@ func _build() -> void:
 	footer.add_child(row)
 	if Session.is_remote():
 		add_child(OxConnectionGuard.new())
-	OxMusic.stop()
+	add_child(OxOutcome.create(won))
+	OxMusic.play(TrackMap.outcome(won), true)
 	OxSfx.play(sound)
 
 

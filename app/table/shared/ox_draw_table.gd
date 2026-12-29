@@ -14,6 +14,10 @@ var _picked := NOTHING
 var _by_number := false
 
 
+func _table_deck() -> OxDeckPile:
+	return deck
+
+
 func _is_wild(_card: int) -> bool:
 	return false
 

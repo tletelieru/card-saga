@@ -28,6 +28,7 @@ var _ready: Dictionary[int, bool] = {}
 var _window_ms := 0
 var _window_since := -1
 var _reaction: Dictionary = {}
+var _pace := 1.0
 var _deferred: Dictionary = {}
 
 
@@ -228,9 +229,20 @@ func _must_wait(seat: int, action: Dictionary) -> bool:
 
 
 func _open_window() -> void:
-	_window_ms = roundi(_module.reaction_window_ms(_state) * reaction_scale)
+	_pace = reaction_scale * (_module.easy_reaction_pace() if _person_needs_time() else 1.0)
+	_window_ms = roundi(_module.reaction_window_ms(_state) * _pace)
 	_window_since = -1
 	_reaction = {}
+
+
+func _person_needs_time() -> bool:
+	var bots := seats.filter(func(seat: Seat) -> bool: return seat.is_bot)
+	if bots.is_empty() or bots.any(func(bot: Seat) -> bool: return bot.level != &"easy"):
+		return false
+	for seat in seats.size():
+		if not seats[seat].is_bot and not _module.reactions(_state, seat).is_empty():
+			return true
+	return false
 
 
 func _is_window_open(now_ms: int) -> bool:
@@ -240,7 +252,7 @@ func _is_window_open(now_ms: int) -> bool:
 		_window_since = now_ms
 		_reaction = _fastest_reaction()
 	var elapsed := now_ms - _window_since
-	if not _reaction.is_empty() and elapsed >= _reaction["delay_ms"] * reaction_scale:
+	if not _reaction.is_empty() and elapsed >= _reaction["delay_ms"] * _pace:
 		_apply(_reaction["seat"] as int, _reaction["action"] as Dictionary)
 		return true
 	if elapsed < _window_ms:

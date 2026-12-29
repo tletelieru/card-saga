@@ -140,6 +140,12 @@ func test_a_play_waits_while_someone_can_blow() -> void:
 	assert_array(_rejections).is_empty()
 
 
+func test_easy_bots_give_the_person_more_time_to_blow() -> void:
+	var easy := EscobaModule.SOPLADA_MS * EscobaModule.EASY_PACE
+	assert_int(_window_with(&"easy")).is_equal(roundi(easy))
+	assert_int(_window_with(&"medium")).is_equal(EscobaModule.SOPLADA_MS)
+
+
 func test_a_blow_beats_the_play_that_waits() -> void:
 	var host := _blowable()
 	var turn: int = _views[0]["turn"]
@@ -155,6 +161,24 @@ func test_a_blow_beats_the_play_that_waits() -> void:
 	assert_array(_rejections).is_equal([&"stale"])
 	assert_int(_views[0]["turn"] as int).is_equal(turn)
 	assert_str(String(_views[0]["moves"][-1]["type"] as StringName)).is_equal("soplar")
+
+
+func _window_with(level: StringName) -> int:
+	for seed_value in 200:
+		var host := _host([Seat.person("A"), _bot(level)], seed_value, &"escoba", 1.0)
+		for action in EscobaModule.new().legal_actions(host.get(&"_state") as GameState, 1):
+			if action["type"] != &"play" or not (action["capture"] as PackedInt32Array).is_empty():
+				continue
+			host.call(&"_apply", 1, action)
+			if not host.legal_actions(0).filter(_is_blow).is_empty():
+				return host.get(&"_window_ms")
+			break
+	fail("No card could be blown")
+	return 0
+
+
+func _is_blow(action: Dictionary) -> bool:
+	return action["type"] == &"soplar"
 
 
 func _play_of(host: MatchHost, seat: int) -> Dictionary:

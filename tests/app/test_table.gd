@@ -166,6 +166,45 @@ func test_escoba_takes_the_chosen_cards() -> void:
 	fail("Nothing could be taken")
 
 
+func test_escoba_shows_the_deck_and_the_cards_taken() -> void:
+	for players: int in [2, 4]:
+		var table := await _open(players, false, &"escoba")
+		var deck: OxDeckPile = table.get(&"_deck")
+		var taken: OxDeckPile = table.get(&"_taken")
+		assert_int(taken.count).is_equal(0)
+		assert_int(deck.count).is_equal(Session.view()["deck_count"] as int)
+		for turn in 12:
+			if not await _until_my_turn_or_round_end(table):
+				break
+			var mine := 0
+			var piles: Array = Session.view()["piles"]
+			for seat in range(0, players, 2):
+				mine += (piles[seat]["cards"] as PackedInt32Array).size()
+			assert_int(taken.count).is_equal(mine)
+			assert_int(deck.count).is_equal(Session.view()["deck_count"] as int)
+			await _play_first_legal(table)
+		await _until_my_turn_or_round_end(table)
+		var before := _dialogs(table)
+		taken.pressed.emit()
+		assert_int(_dialogs(table)).is_equal(before + 1)
+		_host.queue_free()
+		await get_tree().process_frame
+
+
+func test_every_deal_leaves_the_deck_as_the_game_says() -> void:
+	for game: StringName in GameRegistry.ids():
+		var table := await _open(GameRegistry.module(game).seat_options()[0], false, game)
+		await _until_my_turn_or_round_end(table)
+		await table._deal(Session.view())
+		var deck := table._table_deck()
+		if deck != null:
+			assert_int(deck.count).is_equal(Session.view()["deck_count"] as int)
+		await get_tree().process_frame
+		assert_int(table.layer.get_child_count()).is_equal(0)
+		_host.queue_free()
+		await get_tree().process_frame
+
+
 func test_a_new_hand_waits_for_the_person() -> void:
 	var table := await _open(2, false, &"escoba")
 	for step in 4000:
@@ -179,6 +218,7 @@ func test_a_new_hand_waits_for_the_person() -> void:
 			break
 		await get_tree().process_frame
 	assert_int(_dialogs(table)).is_equal(1)
+	assert_str(OxMusic.track).is_equal(TrackMap.outcome(table._won_round()))
 	table.handle_back()
 	assert_int(_dialogs(table)).is_equal(2)
 	table.handle_back()
@@ -187,6 +227,7 @@ func test_a_new_hand_waits_for_the_person() -> void:
 	(table.get(&"_round_dialog") as OxDialog).action.emit(&"next")
 	await _until_my_turn(table)
 	assert_int(Session.view()["round"] as int).is_equal(2)
+	assert_str(OxMusic.track).is_equal("escoba/match")
 	assert_int(_dialogs(table)).is_equal(0)
 	assert_int(_cards(table.get(&"hand") as OxHand).size()).is_equal(3)
 
@@ -221,7 +262,7 @@ func test_dominoes_only_lets_you_pass_without_a_move() -> void:
 func test_many_table_cards_fit() -> void:
 	var cards := OxTableCards.new()
 	add_child(cards)
-	for space: Vector2 in [Vector2(332, 130), Vector2(362, 420)]:
+	for space: Vector2 in [Vector2(332, 130), Vector2(190, 120), Vector2(362, 420)]:
 		cards.size = space
 		cards.set_cards(PackedInt32Array(range(14)))
 		await get_tree().process_frame

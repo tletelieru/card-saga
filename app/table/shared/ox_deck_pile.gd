@@ -5,10 +5,11 @@ const STEP := 3.0
 const MOST_SHOWN := 5
 const CARDS_PER_LAYER := 12
 
+var label_key := "DECK_LEFT"
 var count := 0:
 	set(value):
 		count = value
-		set_label(tr("DECK_LEFT").format({"number": count}))
+		set_label(tr(label_key).format({"number": count}))
 		_fill()
 
 

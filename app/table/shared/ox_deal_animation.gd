@@ -19,16 +19,17 @@ func _gui_input(event: InputEvent) -> void:
 		_skipped = true
 
 
-func run(first: int, packets: PackedInt32Array, anchors: Array[Vector2], origin: Vector2) -> void:
+func run(first: int, packets: PackedInt32Array, anchors: Array[Vector2], deck: OxDeckPile) -> void:
 	_skipped = OxMotion.reduced
 	var counts := PackedInt32Array()
 	counts.resize(anchors.size())
 	for packet in packets:
 		for offset in anchors.size():
 			var seat := (first + offset) % anchors.size()
+			deck.count -= packet
 			if not _skipped:
 				OxSfx.play(&"draw")
-				await _fly_packet(packet, origin, anchors[seat])
+				await _fly_packet(packet, deck.center(), anchors[seat])
 			counts[seat] += packet
 			landed.emit(seat, counts[seat])
 

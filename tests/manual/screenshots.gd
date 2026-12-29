@@ -79,6 +79,12 @@ const SHOTS: Array[Array] = [
 	[&"rules", PHONE, {&"game": &"one", &"tab": 1}, 0],
 	[&"rules", PHONE, {&"game": &"one", &"tab": 2}, 0],
 	[&"lobby", PHONE, {&"game": &"one"}, 0],
+	[
+		&"escoba_table",
+		PHONE,
+		{&"round_over": true, &"reduced_motion": false, &"outcome": true},
+		999
+	],
 ]
 
 var _action_id := 0
@@ -131,6 +137,11 @@ func _run() -> void:
 		await process_frame
 		if extra.has(&"open_scores"):
 			screen.call(&"_show_scores")
+		if extra.has(&"outcome"):
+			for frame in 4:
+				await process_frame
+			for piece in screen.find_children("*", "OxOutcome", true, false):
+				piece.set(&"elapsed", 1.1)
 		if extra.has(&"laying"):
 			screen.call(&"_on_lay_down")
 		if extra.has(&"color"):

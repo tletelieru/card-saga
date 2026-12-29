@@ -2,6 +2,7 @@ class_name EscobaModule
 extends GameModule
 
 const SOPLADA_MS := 2500
+const EASY_PACE := 2.5
 
 
 func id() -> StringName:
@@ -95,6 +96,10 @@ func reaction_window_ms(state: GameState) -> int:
 		if not reactions(state, seat).is_empty():
 			return SOPLADA_MS
 	return 0
+
+
+func easy_reaction_pace() -> float:
+	return EASY_PACE
 
 
 func can_call_real_hand(state: EscobaState, seat: int) -> bool:

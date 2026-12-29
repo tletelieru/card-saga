@@ -94,7 +94,11 @@ func _on_pressed(card: int) -> void:
 
 func _place(duration: float) -> void:
 	var card_size := _card_size(_order.size())
-	var columns := _columns(card_size)
+	var lines := maxi(floori((size.y + GAP) / (card_size.y + GAP)), 1)
+	var columns := maxi(_columns(card_size), ceili(float(_order.size()) / lines))
+	var step := card_size.x + GAP
+	if columns > 1:
+		step = minf(step, (size.x - card_size.x) / (columns - 1))
 	var rows := ceili(float(_order.size()) / columns)
 	var height := rows * (card_size.y + GAP) - GAP
 	for index in _order.size():
@@ -103,9 +107,9 @@ func _place(duration: float) -> void:
 		node.size = card_size
 		var row := index / columns
 		var in_row := mini(columns, _order.size() - row * columns)
-		var width := in_row * (card_size.x + GAP) - GAP
+		var width := (in_row - 1) * step + card_size.x
 		var target := Vector2(
-			(size.x - width) / 2.0 + index % columns * (card_size.x + GAP),
+			(size.x - width) / 2.0 + index % columns * step,
 			(size.y - height) / 2.0 + row * (card_size.y + GAP)
 		)
 		OxMotion.move(node, target.round(), duration)

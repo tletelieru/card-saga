@@ -22,6 +22,18 @@ func test_every_game_has_music_for_each_part() -> void:
 			assert_str(TrackMap.track(game, part)).starts_with(String(game))
 
 
+func test_a_result_does_not_wait_for_the_bar() -> void:
+	var before := Settings.flag(&"music")
+	Settings.get(&"_values")[&"music"] = true
+	OxMusic.stop()
+	OxMusic.play("brisca/intro")
+	OxMusic.play(TrackMap.outcome(false), true)
+	assert_str(OxMusic.get(&"_pending") as String).is_empty()
+	assert_str(OxMusic.track).is_equal(TrackMap.LOST)
+	OxMusic.stop()
+	Settings.get(&"_values")[&"music"] = before
+
+
 func test_every_effect_loads() -> void:
 	for effect: StringName in OxSfx.EFFECTS:
 		assert_bool(ResourceLoader.exists(OxSfx.path(effect))).is_true()
