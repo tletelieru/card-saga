@@ -429,8 +429,9 @@ LAY_COUNT,Bajar {chosen}/{total},Lay {chosen}/{total}
 CHOOSE_CARDS,Elige las {total} cartas de tu contrato.,Pick the {total} cards of your contract.
 NOT_CONTRACT,Esas cartas no forman el contrato.,Those cards do not make the contract.
 FIRST_TURN,Primer turno: bota una carta.,First turn: discard a card.
+LAY_DOWN,Bajarse,Lay down
 LAY_LATER,Te puedes bajar desde tu segundo turno.,You can lay down from your second turn.
-DISCARD_OR_LAY,"Bota una carta, o toca Bajarse.","Discard a card, or tap Go out."
+DISCARD_OR_LAY,"Bota una carta, o toca Bajarse.","Discard a card, or tap Lay down."
 JUST_LAID,Ahora bota una carta.,Now discard a card.
 DISCARD_OR_ADD,"Bota una carta, o elige una y toca el juego donde va.","Discard a card, or pick one and tap the set it goes on."
 CARD_CHOSEN_ADD,"Tócala otra vez para botarla, o toca el juego donde va.","Tap it again to discard it, or tap the set it goes on."

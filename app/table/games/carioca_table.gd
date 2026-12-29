@@ -17,7 +17,7 @@ func _build_area() -> Control:
 
 
 func _build_actions() -> void:
-	_lay = add_action("GO_OUT", _on_lay_down)
+	_lay = add_action("LAY_DOWN", _on_lay_down)
 	_drop = add_action("DISCARD", _on_second)
 	add_action("SORT", _on_sort)
 
@@ -111,7 +111,7 @@ func _update_actions() -> void:
 	var total := _contract(view).cards()
 	var open: bool = my_turn() and view["drawn"] and view["laid"][Session.my_seat] == 0
 	_lay.disabled = not open
-	_lay.text = "GO_OUT"
+	_lay.text = "LAY_DOWN"
 	_drop.text = "DISCARD"
 	if hand.several:
 		_lay.text = tr("LAY_COUNT").format({"chosen": hand.chosen.size(), "total": total})
