@@ -8,7 +8,7 @@ const REASONS: Dictionary[StringName, Array] = {
 const OTHER: Array[String] = ["TABLE_LOST", "TABLE_GONE_BODY"]
 
 var _dialog: OxDialog
-var _text := OxLabel.literal("", &"OxMuted", true)
+var _text: OxLabel
 var _over := false
 
 
@@ -30,10 +30,11 @@ func _on_status_changed() -> void:
 		_close()
 		return
 	var attempt := maxi(Lobby.client.reconnect.attempt, 1)
-	_text.text = tr("RECONNECTING_BODY").format({"number": attempt})
+	var text := tr("RECONNECTING_BODY").format({"number": attempt})
 	if is_instance_valid(_dialog):
+		_text.text = text
 		return
-	_text = OxLabel.literal(_text.text, &"OxMuted", true)
+	_text = OxLabel.literal(text, &"OxMuted", true)
 	_open(
 		"RECONNECTING",
 		_text,

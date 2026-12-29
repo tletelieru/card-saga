@@ -25,7 +25,7 @@ var _queue: Array[Dictionary] = []
 var _busy := false
 var _status_text := ""
 var _timed := false
-var _away := OxAwayBanner.new()
+var _away: OxAwayBanner
 
 
 func _build() -> void:
@@ -48,6 +48,7 @@ func _build() -> void:
 	Lobby.room_changed.connect(_on_room_changed)
 	OxMusic.play(TrackMap.track(game, _music_part(view)))
 	if Session.is_remote():
+		_away = OxAwayBanner.new()
 		_away.over = area
 		add_child(_away)
 		add_child(OxConnectionGuard.new())
