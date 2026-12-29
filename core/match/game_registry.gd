@@ -1,0 +1,18 @@
+class_name GameRegistry
+extends RefCounted
+
+static var _modules: Dictionary[StringName, GameModule] = {
+	&"brisca": BriscaModule.new(),
+}
+
+
+static func ids() -> Array[StringName]:
+	return _modules.keys()
+
+
+static func has(id: StringName) -> bool:
+	return _modules.has(id)
+
+
+static func module(id: StringName) -> GameModule:
+	return _modules[id]
